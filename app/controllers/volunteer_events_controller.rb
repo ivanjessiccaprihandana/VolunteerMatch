@@ -15,14 +15,15 @@ class VolunteerEventsController < ApplicationController
 
     @total_count = events.count
     @page = params[:page].to_i.clamp(1, 10_000)
-    @total_pages = [(@total_count / VolunteerEvent::PER_PAGE.to_f).ceil, 1].max
-    @events = events.includes(:organization).page(@page)
+    @total_pages = [ (@total_count / VolunteerEvent::PER_PAGE.to_f).ceil, 1 ].max
+    @events = events.with_accepted_count.includes(organization: :organization_profile).page(@page)
 
-    @owned_events = if logged_in? && current_user.organization?
-                      current_user.volunteer_events.order(starts_at: :desc).limit(20)
-                    else
-                      VolunteerEvent.none
-                    end
+    @owned_events =
+      if logged_in? && current_user.organization?
+        current_user.volunteer_events.order(starts_at: :desc).limit(20)
+      else
+        VolunteerEvent.none
+      end
   end
 
   def show
@@ -60,11 +61,12 @@ class VolunteerEventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      notice = if @event.saved_change_to_status?(to: "cancelled")
-                 "Kegiatan dibatalkan. Relawan yang terdaftar akan diberi tahu lewat email."
-               else
-                 "Kegiatan berhasil diperbarui."
-               end
+      notice =
+        if @event.saved_change_to_status?(to: "cancelled")
+          "Kegiatan dibatalkan. Relawan yang terdaftar akan diberi tahu lewat email."
+        else
+          "Kegiatan berhasil diperbarui."
+        end
       redirect_to @event, notice: notice
     else
       render :edit, status: :unprocessable_entity
