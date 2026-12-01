@@ -20,7 +20,8 @@ ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development:test" \
-    LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libjemalloc.so.2"
+    LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libjemalloc.so.2" \
+    SOLID_QUEUE_IN_PUMA="1"
 
 # ---------------------------------------------------------------------------
 FROM base AS build

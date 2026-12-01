@@ -17,7 +17,7 @@ module ApplicationHelper
 
   def status_options_for(model_class)
     model_class.statuses.keys.map do |status|
-      [I18n.t("activerecord.enums.#{model_class.model_name.i18n_key}.status.#{status}"), status]
+      [ I18n.t("activerecord.enums.#{model_class.model_name.i18n_key}.status.#{status}"), status ]
     end
   end
 

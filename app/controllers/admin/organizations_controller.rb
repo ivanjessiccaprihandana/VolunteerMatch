@@ -14,7 +14,7 @@ module Admin
 
       @organizations =
         case @filter
-        when "pending" then organizations.where(organization_profiles: { verified: [false, nil] })
+        when "pending" then organizations.where(organization_profiles: { verified: [ false, nil ] })
         when "verified" then organizations.where(organization_profiles: { verified: true })
         else organizations
         end
@@ -33,11 +33,12 @@ module Admin
       verified = ActiveModel::Type::Boolean.new.cast(params[:verified])
       profile.update!(verified: verified)
 
-      message = if verified
-                  "#{profile.organization_name} telah diverifikasi."
-                else
-                  "Verifikasi #{profile.organization_name} dicabut."
-                end
+      message =
+        if verified
+          "#{profile.organization_name} telah diverifikasi."
+        else
+          "Verifikasi #{profile.organization_name} dicabut."
+        end
       redirect_to admin_organizations_path(filter: params[:filter].presence_in(FILTERS)), notice: message
     end
   end

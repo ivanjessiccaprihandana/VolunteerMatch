@@ -33,11 +33,29 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
-/PostgreSQL*.exe
-/PostgreSQL*.yam
+/config/credentials/*.key
+
+# Installers and other large binaries never belong in the repository.
 /PostgreSQL*
+
 # Local environment files with secrets
 /.env
 /.env.*
 !/.env.example
 /tmp/mails
+
+# Database dumps and backups may hold real user data.
+*.sql
+*.dump
+
+# Build and test output
+/node_modules
+/coverage
+
+# Personal editor, OS, and tool settings
+/.claude/settings.local.json
+/.vscode/
+/.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

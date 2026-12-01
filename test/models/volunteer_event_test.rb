@@ -107,6 +107,6 @@ class VolunteerEventTest < ActiveSupport::TestCase
               .in_location("jakarta")
               .starting_on(target_date)
 
-    assert_equal [target_event], results.to_a
+    assert_equal [ target_event ], results.to_a
   end
 end
