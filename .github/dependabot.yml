@@ -1,0 +1,22 @@
+# Weekly pull requests that keep gems, GitHub Actions, and the Docker base
+# image up to date. CI must pass before any of them is merged.
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      rails:
+        patterns: ["rails", "action*", "active*", "railties"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
