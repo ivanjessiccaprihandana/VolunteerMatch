@@ -89,5 +89,4 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-
 end

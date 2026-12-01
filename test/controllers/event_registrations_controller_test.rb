@@ -173,5 +173,4 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
       status: :published
     }
   end
-
 end

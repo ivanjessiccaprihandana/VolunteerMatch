@@ -74,4 +74,4 @@ first_event.event_registrations.find_or_create_by!(volunteer: volunteer) do |reg
 end
 
 puts "Seeded. Log in with any of these (password: #{PASSWORD}):"
-[admin, verified_org, pending_org, volunteer].each { |user| puts "  #{user.role.ljust(12)} #{user.email}" }
+[ admin, verified_org, pending_org, volunteer ].each { |user| puts "  #{user.role.ljust(12)} #{user.email}" }

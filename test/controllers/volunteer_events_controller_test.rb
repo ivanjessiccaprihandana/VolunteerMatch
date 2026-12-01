@@ -168,5 +168,4 @@ class VolunteerEventsControllerTest < ActionDispatch::IntegrationTest
       status: :published
     }
   end
-
 end
