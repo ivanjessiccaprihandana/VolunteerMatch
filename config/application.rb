@@ -24,5 +24,9 @@ module VolunteerMatch
     config.i18n.default_locale = :id
 
     config.active_record.default_timezone = :utc
+
+    # No image variants yet. Turn this back on (with the image_processing gem)
+    # when organizations can upload event photos.
+    config.active_storage.variant_processor = :disabled
   end
 end

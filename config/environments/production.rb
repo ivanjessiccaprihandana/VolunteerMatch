@@ -43,7 +43,7 @@ Rails.application.configure do
   config.logger = ActiveSupport::Logger.new($stdout)
                                        .tap  { |logger| logger.formatter = ::Logger::Formatter.new }
                                        .then { |logger| ActiveSupport::TaggedLogging.new(logger) }
-  config.log_tags = [:request_id]
+  config.log_tags = [ :request_id ]
 
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
@@ -52,8 +52,10 @@ Rails.application.configure do
   # Cache store used by Rails.cache and by controller rate limiting.
   config.cache_store = :file_store, Rails.root.join("tmp/cache/store")
 
-  # Emails are delivered in the background through Active Job.
-  config.active_job.queue_adapter = :async
+  # Emails are delivered in the background through Solid Queue. Jobs are
+  # stored in the main PostgreSQL database, so a restart or deploy never loses
+  # a confirmation or password-reset email.
+  config.active_job.queue_adapter = :solid_queue
 
   config.action_mailer.perform_caching = false
   config.action_mailer.raise_delivery_errors = true
@@ -83,7 +85,7 @@ Rails.application.configure do
   config.active_record.dump_schema_after_migration = false
 
   # Only use :id for inspections in production.
-  config.active_record.attributes_for_inspect = [:id]
+  config.active_record.attributes_for_inspect = [ :id ]
 
   # Protect against DNS rebinding attacks by only accepting the configured host.
   if ENV["APP_HOST"].present?
