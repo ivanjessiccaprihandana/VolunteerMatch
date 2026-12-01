@@ -83,6 +83,16 @@ class EventLifecycleTest < ActionDispatch::IntegrationTest
     assert_select ".event-card", 2
   end
 
+  test "filter results live in a frame the filter form updates in place" do
+    get volunteer_events_url
+
+    assert_select "form[data-turbo-frame=event-results][data-controller=auto-submit]"
+    assert_select "turbo-frame#event-results[target=_top]" do
+      assert_select ".results-count[role=status]"
+      assert_select ".event-card"
+    end
+  end
+
   test "labels are shown in Indonesian" do
     login_as(@organization)
 
