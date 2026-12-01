@@ -12,7 +12,7 @@ lewat email di setiap langkah.
 
 | Peran | Yang bisa dilakukan |
 |---|---|
-| Pengunjung | Melihat landing page, mencari dan memfilter kegiatan (kategori, lokasi, tanggal), membuka detail kegiatan |
+| Pengunjung | Mencari kegiatan dari beranda, menjelajah per bidang, melihat agenda dua minggu ke depan, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
 | Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, menghapus akun |
 | Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, menerima atau menolak pendaftar, membatalkan kegiatan (relawan diberi tahu otomatis) |
 | Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi |
@@ -43,9 +43,9 @@ organisasi), dan kegiatan dibatalkan (ke relawan).
 
 ## Teknologi
 
-Ruby 3.3 · Rails 8.1 · PostgreSQL · Puma · Hotwire (Turbo/Stimulus) ·
-Sprockets · Minitest · rails-i18n (Bahasa Indonesia) · Sentry (opsional) ·
-Docker · GitHub Actions
+Ruby 3.3 · Rails 8.1 · PostgreSQL · Puma · Solid Queue (antrean email) ·
+Hotwire (Turbo/Stimulus) · Sprockets · Minitest · RuboCop (gaya Rails) ·
+rails-i18n (Bahasa Indonesia) · Sentry (opsional) · Docker · GitHub Actions
 
 ## Menjalankan di komputer lokal (Windows)
 
@@ -85,15 +85,17 @@ Variabel opsional untuk koneksi lokal: `VOLUNTEERMATCH_DATABASE_HOST`
 ## Testing
 
 ```powershell
-bin/rails test:all                      # unit, controller, mailer, dan system test
-bundle exec brakeman --no-pager         # analisis keamanan kode
+bin/rails test:all                        # unit, controller, mailer, job, dan system test
+bundle exec rubocop                       # gaya kode (rubocop-rails-omakase)
+bundle exec brakeman --no-pager           # analisis keamanan kode
 bundle exec bundler-audit check --update  # gem dengan celah keamanan yang diketahui
 ```
 
-System test memakai driver `rack_test`, jadi tidak butuh Chrome. Ketiga
+System test memakai driver `rack_test`, jadi tidak butuh Chrome. Keempat
 perintah di atas juga dijalankan otomatis oleh GitHub Actions
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)) di setiap pull request,
-ditambah build image Docker.
+ditambah build image Docker. Dependabot membuka pull request mingguan untuk
+memperbarui gem, GitHub Actions, dan image Docker.
 
 ## Deploy ke production
 
@@ -119,6 +121,7 @@ Isi `.env`. Penjelasan lengkap setiap variabel ada di
 | `PRIVACY_CONTACT_EMAIL` | disarankan | Ditampilkan di halaman Kebijakan Privasi |
 | `SENTRY_DSN` | opsional | Monitoring error. Data pribadi tidak dikirim ke Sentry |
 | `WEB_CONCURRENCY`, `RAILS_MAX_THREADS` | opsional | Jumlah proses dan thread Puma |
+| `JOB_CONCURRENCY` | opsional | Jumlah proses pengirim email Solid Queue (default 1) |
 
 ### 2. Jalankan
 
@@ -132,6 +135,12 @@ docker compose exec web bin/rails admin:create EMAIL=admin@domainanda.org PASSWO
 Atau di platform yang menyediakan PostgreSQL terkelola: build dari
 `Dockerfile` lalu set environment variable di atas. Migrasi database
 dijalankan otomatis saat container start (`bin/docker-entrypoint`).
+
+Email dikirim di latar belakang oleh **Solid Queue**. Antreannya disimpan di
+database yang sama, jadi email tidak hilang saat restart atau deploy. Image
+Docker menjalankan Solid Queue di dalam Puma (`SOLID_QUEUE_IN_PUMA=1`),
+sehingga satu container sudah cukup. Untuk trafik besar, jalankan `bin/jobs`
+sebagai proses terpisah dan hapus variabel tersebut.
 
 ### 3. HTTPS
 
@@ -200,16 +209,25 @@ app/models/
   volunteer_event.rb      aturan kegiatan, notifikasi pembatalan
   event_registration.rb   aturan pendaftaran, lock kapasitas, notifikasi
 app/mailers/              UserMailer, RegistrationMailer
+app/helpers/media_helper.rb  ikon, foto kategori, dan kredit foto
 config/locales/id.yml     label dan pesan validasi Bahasa Indonesia
+config/photo_credits.yml  fotografer dan lisensi setiap foto
 lib/tasks/admin.rake      bin/rails admin:create
+public/404.html, 500.html halaman error statis berbahasa Indonesia
 ```
+
+## Foto, ikon, dan huruf
+
+Foto kegiatan berasal dari Wikimedia Commons (CC BY-SA 4.0 dan domain publik).
+Nama fotografer dan lisensinya tercantum di halaman `/kredit-foto`, yang dibuat
+dari [config/photo_credits.yml](config/photo_credits.yml). Saat menambah foto,
+tambahkan juga kreditnya di file itu. Ikon dari [Lucide](https://lucide.dev)
+(ISC) dan huruf Montserrat (SIL OFL) disimpan langsung di repositori.
 
 ## Keterbatasan yang diketahui
 
-- Email dikirim lewat Active Job adapter `:async` (di dalam proses web). Ini
-  cukup untuk skala kecil, tetapi email yang masih antre akan hilang jika
-  server restart. Untuk skala lebih besar, pindahkan ke Solid Queue atau
-  Sidekiq.
+- Kegiatan belum bisa punya foto sendiri. Setiap kartu memakai foto sesuai
+  kategorinya sampai fitur unggah foto oleh organisasi dibuat.
 - Rate limit disimpan di file cache lokal, sehingga hanya berlaku per server.
   Jika menjalankan lebih dari satu server, gunakan Redis atau Solid Cache.
 - Belum ada fitur moderasi kegiatan atau laporan penyalahgunaan dari pengguna.
