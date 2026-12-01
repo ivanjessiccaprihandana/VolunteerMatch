@@ -1,67 +1,157 @@
-<section class="hero">
-  <div class="hero__copy">
-    <p class="eyebrow">Platform relawan Indonesia</p>
-    <h1>Waktu Anda bisa jadi perubahan bagi orang lain.</h1>
-    <p class="lead">
-      VolunteerMatch mempertemukan relawan dengan organisasi sosial yang telah diverifikasi.
-      Cari kegiatan sesuai minat dan kota Anda, daftar dalam satu menit, dan pantau statusnya.
+<% content_for :full_bleed, true %>
+<% hero_credit = photo_credit("hero") %>
+<% agenda_all = @agenda_events.values.flatten.sort_by(&:starts_at) %>
+
+<section class="hero-photo">
+  <%= image_tag "photos/hero.jpg", alt: "", class: "hero-photo__image", fetchpriority: "high" %>
+  <div class="hero-photo__content container">
+    <h1>Temukan kegiatan relawan dan bantu komunitas di sekitar Anda.</h1>
+    <p>
+      Daftar ke kegiatan dari organisasi yang sudah diverifikasi, mulai dari bersih sungai,
+      mengajar anak, sampai donor darah.
     </p>
-    <div class="actions actions--spaced">
-      <%= link_to "Cari kegiatan", volunteer_events_path, class: "button" %>
-      <% unless logged_in? %>
-        <%= link_to "Daftar sebagai organisasi", new_user_path, class: "button button--secondary" %>
-      <% end %>
-    </div>
   </div>
+  <p class="hero-photo__credit container">
+    <%= link_to photo_credits_path do %>Foto: <%= hero_credit["title"] %>, oleh <%= hero_credit["author"] %> (<%= hero_credit["license"] %>)<% end %>
+  </p>
 </section>
 
-<section class="steps">
-  <article class="card">
-    <p class="eyebrow">1 · Temukan</p>
-    <h3>Cari kegiatan</h3>
-    <p class="text-muted">Saring berdasarkan kategori, lokasi, dan tanggal.</p>
-  </article>
-  <article class="card">
-    <p class="eyebrow">2 · Daftar</p>
-    <h3>Ceritakan motivasi Anda</h3>
-    <p class="text-muted">Penyelenggara meninjau dan memberi kabar lewat email.</p>
-  </article>
-  <article class="card">
-    <p class="eyebrow">3 · Berkontribusi</p>
-    <h3>Hadir dan berdampak</h3>
-    <p class="text-muted">Pantau semua pendaftaran Anda dari satu dashboard.</p>
-  </article>
-</section>
-
-<section>
-  <div class="page-header">
-    <div>
-      <p class="eyebrow">Segera berlangsung</p>
-      <h2>Kegiatan terbaru</h2>
+<section class="band band--paper band--after-hero" aria-labelledby="fit-title">
+<div class="container">
+  <%= form_with url: volunteer_events_path, method: :get, class: "hero-search", role: "search" do |form| %>
+    <div class="hero-search__field">
+      <%= form.label :query, "Kegiatan apa", for: "home-query" %>
+      <%= form.search_field :query, id: "home-query", placeholder: "Contoh: bersih pantai, mengajar" %>
     </div>
-    <%= link_to "Lihat semua →", volunteer_events_path %>
-  </div>
-
-  <% if @upcoming_events.any? %>
-    <div class="event-grid">
-      <% @upcoming_events.each do |event| %>
-        <article class="event-card card">
-          <div class="event-card__top">
-            <span class="badge"><%= event.category %></span>
-          </div>
-          <h3><%= link_to event.title, event %></h3>
-          <p class="text-muted"><%= truncate(event.description, length: 110) %></p>
-          <div class="event-card__meta">
-            <span><strong>Lokasi:</strong> <%= event.location %></span>
-            <span><strong>Mulai:</strong> <%= l event.starts_at, format: :long %></span>
-          </div>
-        </article>
-      <% end %>
+    <div class="hero-search__field">
+      <%= form.label :location, "Di mana", for: "home-location" %>
+      <%= form.search_field :location, id: "home-location", placeholder: "Kota atau kabupaten" %>
     </div>
-  <% else %>
-    <div class="empty-state">
-      <h3>Belum ada kegiatan terbuka</h3>
-      <p>Kegiatan baru dari organisasi terverifikasi akan muncul di sini.</p>
-    </div>
+    <button type="submit" class="button button--large hero-search__submit"><%= icon "search" %>Cari kegiatan</button>
   <% end %>
+
+  <header class="section-title section-title--center">
+    <h2 id="fit-title">Temukan yang cocok untuk Anda</h2>
+    <p>Setiap orang bisa membantu dengan caranya sendiri. Pilih bidang yang paling Anda pedulikan.</p>
+  </header>
+
+  <ul class="category-mosaic">
+    <% VolunteerEvent::CATEGORIES.each do |category| %>
+      <% count = @category_counts[category].to_i %>
+      <li class="category-mosaic__item category-mosaic__item--<%= category.downcase %>">
+        <%= link_to volunteer_events_path(category: category), class: "category-tile" do %>
+          <%= image_tag category_photo_path(category), alt: "", loading: "lazy", decoding: "async", class: "category-tile__image" %>
+          <span class="category-tile__label">
+            <%= icon category_icon(category), css: "icon category-tile__icon" %>
+            <span class="category-tile__name"><%= category %></span>
+            <span class="category-tile__count"><%= count.positive? ? "#{count} kegiatan" : "Belum ada kegiatan" %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>
+</section>
+
+<% if agenda_all.any? %>
+  <section class="band agenda" aria-labelledby="agenda-title" data-controller="agenda">
+  <div class="container">
+    <header class="section-title">
+      <h2 id="agenda-title">Kegiatan dua minggu ke depan</h2>
+    </header>
+
+    <div class="agenda__days" role="tablist" aria-label="Pilih tanggal kegiatan">
+      <%= link_to volunteer_events_path,
+                  id: "agenda-tab-all",
+                  class: "agenda-day agenda-day--all",
+                  role: "tab",
+                  tabindex: 0,
+                  aria: { selected: true, controls: "agenda-panel-all" },
+                  data: { agenda_target: "tab", action: "agenda#select keydown->agenda#navigate" } do %>
+        <span class="agenda-day__weekday">Semua</span>
+        <span class="agenda-day__number"><%= agenda_all.size %></span>
+        <span class="agenda-day__count">kegiatan</span>
+      <% end %>
+
+      <% @agenda_days.each do |day| %>
+        <% count = @agenda_events[day]&.size.to_i %>
+        <% label = agenda_day_label(day) %>
+        <% if count.positive? %>
+          <%= link_to volunteer_events_path(date: day.iso8601),
+                      id: "agenda-tab-#{day.iso8601}",
+                      class: ["agenda-day", ("agenda-day--sunday" if day.sunday?)],
+                      role: "tab",
+                      tabindex: -1,
+                      aria: { selected: false, controls: "agenda-panel-#{day.iso8601}" },
+                      data: { agenda_target: "tab", action: "agenda#select keydown->agenda#navigate" } do %>
+            <span class="agenda-day__weekday"><%= label %></span>
+            <span class="agenda-day__number"><%= day.day %></span>
+            <span class="agenda-day__count"><%= count %> kegiatan</span>
+          <% end %>
+        <% else %>
+          <span class="agenda-day agenda-day--empty <%= "agenda-day--sunday" if day.sunday? %>" role="presentation">
+            <span class="agenda-day__weekday"><%= label %></span>
+            <span class="agenda-day__number"><%= day.day %></span>
+            <span class="agenda-day__count">–</span>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= tag.div id: "agenda-panel-all", class: "agenda__panel", role: "tabpanel", tabindex: 0,
+                aria: { labelledby: "agenda-tab-all" }, data: { agenda_target: "panel" } do %>
+      <div class="event-list">
+        <%= render partial: "volunteer_events/event_card", collection: agenda_all.first(6), as: :event %>
+      </div>
+    <% end %>
+
+    <% @agenda_events.sort.each do |day, events| %>
+      <%= tag.div id: "agenda-panel-#{day.iso8601}", class: "agenda__panel", role: "tabpanel", tabindex: 0, hidden: true,
+                  aria: { labelledby: "agenda-tab-#{day.iso8601}" }, data: { agenda_target: "panel" } do %>
+        <p class="agenda__date"><%= l day, format: "%A, %-d %B %Y" %></p>
+        <div class="event-list">
+          <%= render partial: "volunteer_events/event_card", collection: events, as: :event %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <div class="see-all">
+      <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button button--secondary button--wide" %>
+    </div>
+  </div>
+  </section>
+<% elsif @upcoming_events.any? %>
+  <section class="band" aria-labelledby="next-title">
+  <div class="container">
+    <header class="section-title">
+      <h2 id="next-title">Kegiatan berikutnya</h2>
+    </header>
+    <div class="event-list">
+      <%= render partial: "volunteer_events/event_card", collection: @upcoming_events, as: :event %>
+    </div>
+    <div class="see-all">
+      <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button button--secondary button--wide" %>
+    </div>
+  </div>
+  </section>
+<% end %>
+
+<section class="band band--primary" aria-labelledby="promo-title">
+  <div class="container promo-band">
+    <div>
+      <h2 id="promo-title">Mengelola komunitas atau yayasan?</h2>
+      <p>
+        Pasang kegiatan, baca motivasi setiap pendaftar, lalu terima atau tolak dari satu halaman.
+        Kontak relawan baru terlihat setelah Anda menerimanya.
+      </p>
+    </div>
+    <div class="actions">
+      <% if logged_in? && current_user.organization? %>
+        <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button button--light" %>
+      <% else %>
+        <%= link_to "Daftarkan organisasi", new_user_path(role: "organization"), class: "button button--light" %>
+      <% end %>
+      <%= link_to "Lihat kegiatan yang ada", volunteer_events_path, class: "button button--outline-light" %>
+    </div>
+  </div>
 </section>

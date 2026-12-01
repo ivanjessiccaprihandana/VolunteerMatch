@@ -1,0 +1,51 @@
+# Photos in app/assets/images/photos, all from Wikimedia Commons.
+# Creative Commons licenses require crediting the author, linking the license,
+# and saying what was changed. Every photo here was only resized.
+hero:
+  title: Kerja bakti membersihkan sungai
+  author: ERWINSALEH
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Kerja_bakti_membersihkan_sungai.jpg
+Lingkungan:
+  title: Mengajarkan untuk Menanam Pohon
+  author: Saipullah
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Mengajarkan_untuk_Menanam_Pohon.jpg
+Pendidikan:
+  title: Belajar Di Luar Kelas
+  author: Fahmi Widayat
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Belajar_Di_Luar_Kelas.jpg
+Kesehatan:
+  title: Menjaga kesehatan dengan Donor darah di masa pandemi
+  author: Bisajunisa
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Menjaga_kesehatan_dengan_Donor_darah_di_masa_pandemi.jpg
+Sosial:
+  title: Aktivitas Kerja Bakti Warga 4
+  author: Fajrul Fala
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Aktivitas_Kerja_Bakti_Warga_4.jpg
+Bencana:
+  title: Semangat Mencerdaskan Anak Bangsa
+  author: Kang maman99
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Semangat_Mencerdaskan_Anak_Bangsa.jpg
+Hewan:
+  title: Melepas tukik
+  author: Arie Basuki
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Melepas_tukik.jpg
+Lainnya:
+  title: Aktivitas Kerja Bakti Warga 3
+  author: Fajrul Fala
+  license: CC BY-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-sa/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Aktivitas_Kerja_Bakti_Warga_3.jpg

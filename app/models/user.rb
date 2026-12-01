@@ -64,6 +64,11 @@ class User < ApplicationRecord
     organization? && organization_profile&.verified?
   end
 
+  # The name people see: the organization's registered name when it has one.
+  def display_name
+    organization_profile&.organization_name.presence || name
+  end
+
   # Upcoming published events that still have people waiting on them.
   def events_with_active_volunteers
     volunteer_events.published

@@ -4,7 +4,8 @@ class UsersController < ApplicationController
   rate_limit to: 5, within: 10.minutes, only: :create, with: -> { rate_limited }
 
   def new
-    @user = User.new
+    # "Daftarkan organisasi" links preselect the organization account type.
+    @user = User.new(role: params[:role].presence_in(PUBLIC_ROLES) || "volunteer")
   end
 
   def create

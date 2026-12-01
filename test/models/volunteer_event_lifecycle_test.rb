@@ -66,6 +66,17 @@ class VolunteerEventLifecycleTest < ActiveSupport::TestCase
     assert pending.reload.pending?
   end
 
+  test "with_accepted_count loads accepted volunteers without extra queries" do
+    event = @organization.volunteer_events.create!(default_event_attributes)
+    event.event_registrations.create!(volunteer: create_user, motivation: "Ikut").transition_to(:accepted)
+    event.event_registrations.create!(volunteer: create_user, motivation: "Ikut")
+
+    loaded = VolunteerEvent.with_accepted_count.find(event.id)
+
+    assert_queries_count(0) { assert_equal 1, loaded.accepted_count }
+    assert_equal 1, event.reload.accepted_count
+  end
+
   test "events with registrations are not deletable" do
     event = @organization.volunteer_events.create!(default_event_attributes)
     assert event.deletable?

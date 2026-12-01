@@ -21,6 +21,20 @@ class VolunteerEvent < ApplicationRecord
     published.where("starts_at >= ?", Time.current).order(:starts_at)
   }
 
+  # Loads each event's accepted volunteer count in the same query, so a list
+  # of event cards can show how full each event is without one query per card.
+  scope :with_accepted_count, -> {
+    select(
+      "volunteer_events.*",
+      sanitize_sql_array([
+        "(SELECT COUNT(*) FROM event_registrations " \
+        "WHERE event_registrations.volunteer_event_id = volunteer_events.id " \
+        "AND event_registrations.status = ?) AS accepted_registrations_count",
+        EventRegistration.statuses[:accepted]
+      ])
+    )
+  }
+
   def self.matching_text(query)
     return all if query.blank?
 
@@ -87,11 +101,15 @@ class VolunteerEvent < ApplicationRecord
   end
 
   def remaining_capacity
-    [capacity - accepted_count, 0].max
+    [ capacity - accepted_count, 0 ].max
   end
 
   def accepted_count
-    event_registrations.accepted.count
+    if has_attribute?(:accepted_registrations_count)
+      accepted_registrations_count
+    else
+      event_registrations.accepted.count
+    end
   end
 
   def started?

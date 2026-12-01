@@ -143,14 +143,20 @@
 
   <aside class="event-detail__sidebar">
     <section class="panel">
-      <p class="eyebrow">Informasi kegiatan</p>
-      <dl class="info-grid">
-        <div><dt>Lokasi</dt><dd><%= @event.location %></dd></div>
-        <div><dt>Mulai</dt><dd><%= l @event.starts_at, format: :long %></dd></div>
+      <div class="event-when">
+        <%= calendar_leaf(@event.starts_at, size: :large) %>
+        <div>
+          <p class="event-when__time">
+            Pukul <%= l @event.starts_at, format: "%H.%M" %>–<%= l @event.ends_at, format: "%H.%M" %> WIB
+          </p>
+          <p class="text-muted"><%= @event.location %></p>
+        </div>
+      </div>
+      <%= slot_meter(@event) %>
+      <dl class="info-grid info-grid--spaced">
         <div><dt>Selesai</dt><dd><%= l @event.ends_at, format: :long %></dd></div>
         <div><dt>Batas daftar</dt><dd><%= l @event.registration_deadline, format: :long %></dd></div>
         <div><dt>Kapasitas</dt><dd><%= @event.capacity %> relawan</dd></div>
-        <div><dt>Sisa slot</dt><dd><%= @event.remaining_capacity %> relawan</dd></div>
       </dl>
 
       <% if logged_in? && @event.organization == current_user %>

@@ -19,6 +19,12 @@
           <span>VolunteerMatch</span>
         <% end %>
 
+        <%= form_with url: volunteer_events_path, method: :get, class: "header-search", role: "search" do |form| %>
+          <%= form.label :query, "Pencarian cepat", class: "visually-hidden", for: "header-query" %>
+          <%= form.search_field :query, id: "header-query", placeholder: "Cari kegiatan relawan", value: (params[:query] if controller_name == "volunteer_events") %>
+          <button type="submit" class="header-search__button" aria-label="Cari"><%= icon "search" %></button>
+        <% end %>
+
         <div class="nav-links">
           <%= link_to "Kegiatan", volunteer_events_path, class: "nav-link" %>
 
@@ -42,7 +48,9 @@
       </nav>
     </header>
 
-    <main class="site-main container">
+    <%# Pages with a full-width photo opt out of the centered container. %>
+    <main class="site-main <%= content_for?(:full_bleed) ? "site-main--full" : "container" %>">
+      <div class="<%= "container" if content_for?(:full_bleed) %>">
       <% flash.each do |type, message| %>
         <p class="flash <%= "flash--alert" if type == "alert" %>"
            role="<%= type == "alert" ? "alert" : "status" %>">
@@ -57,18 +65,32 @@
           <%= link_to "profil organisasi", profile_path %> Anda.
         </p>
       <% end %>
+      </div>
 
       <%= yield %>
     </main>
 
     <footer class="site-footer">
       <div class="site-footer__inner container">
-        <span>VolunteerMatch — menghubungkan aksi baik dengan orang yang tepat.</span>
-        <span class="footer-links">
+        <div class="site-footer__about">
+          <p class="site-footer__brand">VolunteerMatch</p>
+          <p>Menghubungkan relawan dengan kegiatan sosial dari organisasi yang sudah diverifikasi di seluruh Indonesia.</p>
+        </div>
+        <nav class="site-footer__col" aria-label="Jelajahi">
+          <p class="site-footer__heading">Jelajahi</p>
+          <%= link_to "Cari kegiatan", volunteer_events_path %>
+          <%= link_to "Buat akun relawan", new_user_path %>
+          <%= link_to "Daftarkan organisasi", new_user_path(role: "organization") %>
+        </nav>
+        <nav class="site-footer__col" aria-label="Informasi">
+          <p class="site-footer__heading">Informasi</p>
           <%= link_to "Kebijakan Privasi", privacy_path %>
           <%= link_to "Syarat Penggunaan", terms_path %>
-          <span>&copy; <%= Time.current.year %> VolunteerMatch</span>
-        </span>
+          <%= link_to "Kredit foto", photo_credits_path %>
+        </nav>
+      </div>
+      <div class="site-footer__bottom container">
+        <span>&copy; <%= Time.current.year %> VolunteerMatch</span>
       </div>
     </footer>
   </body>
