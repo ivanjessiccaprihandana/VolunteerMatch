@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   root "pages#home"
   get "/privasi", to: "pages#privacy", as: :privacy
   get "/syarat", to: "pages#terms", as: :terms
+  get "/kredit-foto", to: "pages#photo_credits", as: :photo_credits
 
   resources :users, only: %i[new create]
 
