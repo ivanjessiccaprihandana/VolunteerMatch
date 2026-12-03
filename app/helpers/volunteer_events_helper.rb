@@ -15,14 +15,44 @@ module VolunteerEventsHelper
     end
   end
 
-  # Short label above a day in the home agenda.
-  def agenda_day_label(date)
+  # Quick date filters for the home agenda. Weeks run Monday to Sunday; every
+  # range ends within the agenda's two weeks.
+  def agenda_filters(today = Date.current, days: PagesController::AGENDA_DAYS)
+    week_end = today.end_of_week
+    next_monday = week_end + 1
+
+    [
+      { label: "Semua", from: today, to: today + days - 1 },
+      { label: "Akhir pekan ini", from: [ today, week_end - 1 ].max, to: week_end },
+      { label: "Minggu ini", from: today, to: week_end },
+      { label: "Minggu depan", from: next_monday, to: next_monday + 6 }
+    ]
+  end
+
+  # "Hari ini" / "Besok" next to a date heading, nothing for later days.
+  def relative_day(date)
     if date == Date.current
       "Hari ini"
     elsif date == Date.current + 1
       "Besok"
+    end
+  end
+
+  def places_left(event)
+    remaining = event.remaining_capacity
+    remaining.zero? ? "Kuota penuh" : "#{remaining} tempat tersisa"
+  end
+
+  # Short note on when registration closes, shown at the foot of an event card.
+  def registration_deadline_note(event)
+    deadline = event.registration_deadline
+
+    if deadline.past?
+      "Pendaftaran sudah ditutup"
+    elsif deadline.to_date == Date.current
+      "Pendaftaran ditutup hari ini"
     else
-      l(date, format: "%a")
+      "Daftar sampai #{l(deadline, format: "%-d %b")}"
     end
   end
 

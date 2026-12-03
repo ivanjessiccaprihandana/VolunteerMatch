@@ -51,6 +51,36 @@ class VolunteerEventsHelperTest < ActionView::TestCase
     assert_select ".slot-meter__fill--5"
   end
 
+  test "deadline note says until when people can register" do
+    travel_to Time.zone.local(2027, 1, 10, 9, 0) do
+      @event.registration_deadline = Time.zone.local(2027, 1, 12, 8, 0)
+      assert_equal "Daftar sampai 12 Jan", registration_deadline_note(@event)
+
+      @event.registration_deadline = Time.zone.local(2027, 1, 10, 20, 0)
+      assert_equal "Pendaftaran ditutup hari ini", registration_deadline_note(@event)
+
+      @event.registration_deadline = Time.zone.local(2027, 1, 9, 20, 0)
+      assert_equal "Pendaftaran sudah ditutup", registration_deadline_note(@event)
+    end
+  end
+
+  test "agenda filters cover the weekend, this week and next week" do
+    wednesday = Date.new(2027, 1, 6)
+    filters = agenda_filters(wednesday, days: 14).index_by { |range| range[:label] }
+
+    assert_equal [ wednesday, Date.new(2027, 1, 19) ], filters["Semua"].values_at(:from, :to)
+    assert_equal [ Date.new(2027, 1, 9), Date.new(2027, 1, 10) ], filters["Akhir pekan ini"].values_at(:from, :to)
+    assert_equal [ wednesday, Date.new(2027, 1, 10) ], filters["Minggu ini"].values_at(:from, :to)
+    assert_equal [ Date.new(2027, 1, 11), Date.new(2027, 1, 17) ], filters["Minggu depan"].values_at(:from, :to)
+  end
+
+  test "on a Sunday this weekend means today" do
+    sunday = Date.new(2027, 1, 10)
+    weekend = agenda_filters(sunday).find { |range| range[:label] == "Akhir pekan ini" }
+
+    assert_equal [ sunday, sunday ], weekend.values_at(:from, :to)
+  end
+
   private
 
   def accept_volunteers(count)
