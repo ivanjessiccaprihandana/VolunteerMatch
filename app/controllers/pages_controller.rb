@@ -14,6 +14,9 @@ class PagesController < ApplicationController
                                  .group_by { |event| event.starts_at.to_date }
 
     @category_counts = upcoming.reorder(nil).group(:category).count
+    # Only events still taking registrations, so the hero never overstates.
+    @open_event_count = upcoming.where("registration_deadline > ?", Time.current).count
+    @verified_organization_count = OrganizationProfile.verified.count
   end
 
   def privacy

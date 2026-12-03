@@ -2,13 +2,17 @@
 <% hero_credit = photo_credit("hero") %>
 <% agenda_all = @agenda_events.values.flatten.sort_by(&:starts_at) %>
 
-<section class="hero-photo">
-  <%= image_tag "photos/hero.jpg", alt: "", class: "hero-photo__image", fetchpriority: "high" %>
-  <div class="hero-photo__content container">
-    <h1>Temukan kegiatan relawan dan bantu komunitas di sekitar Anda.</h1>
+<section class="hero-photo" data-controller="parallax">
+  <%= image_tag "photos/hero.jpg", alt: "", class: "hero-photo__image", fetchpriority: "high",
+                data: { parallax_target: "layer", speed: "0.35" } %>
+  <div class="hero-photo__content container" data-parallax-target="layer" data-speed="-0.12">
+    <h1>Kegiatan relawan dari organisasi yang sudah diverifikasi</h1>
     <p>
-      Daftar ke kegiatan dari organisasi yang sudah diverifikasi, mulai dari bersih sungai,
-      mengajar anak, sampai donor darah.
+      <% if @open_event_count.positive? %>
+        <%= @open_event_count %> kegiatan sedang membuka pendaftaran dari
+        <%= @verified_organization_count %> organisasi terverifikasi.
+      <% end %>
+      Pilih yang sesuai jadwal Anda, kirim pendaftaran, lalu tunggu jawaban dari penyelenggara.
     </p>
   </div>
   <p class="hero-photo__credit container">
@@ -16,7 +20,7 @@
   </p>
 </section>
 
-<section class="band band--paper band--after-hero" aria-labelledby="fit-title">
+<section class="band band--paper band--after-hero band--search">
 <div class="container">
   <%= form_with url: volunteer_events_path, method: :get, class: "hero-search", role: "search" do |form| %>
     <div class="hero-search__field">
@@ -29,91 +33,83 @@
     </div>
     <button type="submit" class="button button--large hero-search__submit"><%= icon "search" %>Cari kegiatan</button>
   <% end %>
-
-  <header class="section-title section-title--center">
-    <h2 id="fit-title">Temukan yang cocok untuk Anda</h2>
-    <p>Setiap orang bisa membantu dengan caranya sendiri. Pilih bidang yang paling Anda pedulikan.</p>
-  </header>
-
-  <ul class="category-mosaic">
-    <% VolunteerEvent::CATEGORIES.each do |category| %>
-      <% count = @category_counts[category].to_i %>
-      <li class="category-mosaic__item category-mosaic__item--<%= category.downcase %>">
-        <%= link_to volunteer_events_path(category: category), class: "category-tile" do %>
-          <%= image_tag category_photo_path(category), alt: "", loading: "lazy", decoding: "async", class: "category-tile__image" %>
-          <span class="category-tile__label">
-            <%= icon category_icon(category), css: "icon category-tile__icon" %>
-            <span class="category-tile__name"><%= category %></span>
-            <span class="category-tile__count"><%= count.positive? ? "#{count} kegiatan" : "Belum ada kegiatan" %></span>
-          </span>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
 </div>
 </section>
 
+<%# Pinned on wide screens: scrolling down slides the panels sideways. On phones it is a swipeable row. %>
+<section class="gallery" aria-labelledby="fit-title" data-controller="horizontal-scroll">
+  <div class="gallery__viewport" data-horizontal-scroll-target="viewport">
+    <ul class="gallery__track" data-horizontal-scroll-target="track">
+      <li class="gallery__intro">
+        <h2 id="fit-title">Bidang kegiatan</h2>
+        <p>Tujuh bidang, dari lingkungan sampai tanggap bencana. Pilih satu untuk melihat kegiatannya.</p>
+        <p class="gallery__counter" aria-hidden="true" data-horizontal-scroll-target="counter">01 / <%= format("%02d", VolunteerEvent::CATEGORIES.size) %></p>
+      </li>
+      <% VolunteerEvent::CATEGORIES.each do |category| %>
+        <% count = @category_counts[category].to_i %>
+        <li class="gallery__panel" data-horizontal-scroll-target="panel">
+          <%= link_to volunteer_events_path(category: category), class: "category-tile" do %>
+            <%= image_tag category_photo_path(category), alt: "", loading: "lazy", decoding: "async", class: "category-tile__image" %>
+            <span class="category-tile__label">
+              <%= icon category_icon(category), css: "icon category-tile__icon" %>
+              <span class="category-tile__name"><%= category %></span>
+              <span class="category-tile__blurb"><%= category_blurb(category) %></span>
+              <span class="category-tile__count"><%= count.positive? ? "#{count} kegiatan" : "Belum ada kegiatan" %></span>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <div class="gallery__progress" aria-hidden="true"><span data-horizontal-scroll-target="bar"></span></div>
+  </div>
+</section>
+
 <% if agenda_all.any? %>
-  <section class="band agenda" aria-labelledby="agenda-title" data-controller="agenda">
+  <section class="band band--paper agenda" aria-labelledby="agenda-title" data-controller="agenda">
   <div class="container">
     <header class="section-title">
       <h2 id="agenda-title">Kegiatan dua minggu ke depan</h2>
     </header>
 
-    <div class="agenda__days" role="tablist" aria-label="Pilih tanggal kegiatan">
-      <%= link_to volunteer_events_path,
-                  id: "agenda-tab-all",
-                  class: "agenda-day agenda-day--all",
-                  role: "tab",
-                  tabindex: 0,
-                  aria: { selected: true, controls: "agenda-panel-all" },
-                  data: { agenda_target: "tab", action: "agenda#select keydown->agenda#navigate" } do %>
-        <span class="agenda-day__weekday">Semua</span>
-        <span class="agenda-day__number"><%= agenda_all.size %></span>
-        <span class="agenda-day__count">kegiatan</span>
+    <%# Shown by the agenda controller; without JavaScript every date stays listed. %>
+    <div class="agenda-filters" role="group" aria-label="Saring menurut waktu" hidden data-agenda-target="filters">
+      <% agenda_filters.each_with_index do |range, index| %>
+        <% count = agenda_all.count { |event| event.starts_at.to_date.between?(range[:from], range[:to]) } %>
+        <button type="button" class="agenda-filter" aria-pressed="<%= index.zero? %>"
+                data-agenda-target="filter" data-action="agenda#filter"
+                data-from="<%= range[:from].iso8601 %>" data-to="<%= range[:to].iso8601 %>">
+          <%= range[:label] %>
+          <span class="agenda-filter__count"><%= count %></span>
+        </button>
       <% end %>
+    </div>
+    <p class="visually-hidden" role="status" data-agenda-target="status"></p>
 
-      <% @agenda_days.each do |day| %>
-        <% count = @agenda_events[day]&.size.to_i %>
-        <% label = agenda_day_label(day) %>
-        <% if count.positive? %>
-          <%= link_to volunteer_events_path(date: day.iso8601),
-                      id: "agenda-tab-#{day.iso8601}",
-                      class: ["agenda-day", ("agenda-day--sunday" if day.sunday?)],
-                      role: "tab",
-                      tabindex: -1,
-                      aria: { selected: false, controls: "agenda-panel-#{day.iso8601}" },
-                      data: { agenda_target: "tab", action: "agenda#select keydown->agenda#navigate" } do %>
-            <span class="agenda-day__weekday"><%= label %></span>
-            <span class="agenda-day__number"><%= day.day %></span>
-            <span class="agenda-day__count"><%= count %> kegiatan</span>
-          <% end %>
-        <% else %>
-          <span class="agenda-day agenda-day--empty <%= "agenda-day--sunday" if day.sunday? %>" role="presentation">
-            <span class="agenda-day__weekday"><%= label %></span>
-            <span class="agenda-day__number"><%= day.day %></span>
-            <span class="agenda-day__count">–</span>
-          </span>
-        <% end %>
+    <div class="agenda-list">
+      <% @agenda_events.sort.each do |day, events| %>
+        <section class="agenda-group" data-agenda-target="group" data-date="<%= day.iso8601 %>"
+                 aria-labelledby="agenda-date-<%= day.iso8601 %>">
+          <h3 class="agenda-group__date" id="agenda-date-<%= day.iso8601 %>">
+            <span class="agenda-group__day <%= "agenda-group__day--sunday" if day.sunday? %>"><%= day.day %></span>
+            <span class="agenda-group__label">
+              <span class="agenda-group__month"><%= l day, format: "%B %Y" %></span>
+              <span class="agenda-group__weekday">
+                <%= l day, format: "%A" %>
+                <% if (relative = relative_day(day)) %><span class="agenda-group__relative"><%= relative %></span><% end %>
+              </span>
+            </span>
+          </h3>
+          <ul class="agenda-group__events">
+            <%= render partial: "volunteer_events/agenda_row", collection: events, as: :event %>
+          </ul>
+        </section>
       <% end %>
     </div>
 
-    <%= tag.div id: "agenda-panel-all", class: "agenda__panel", role: "tabpanel", tabindex: 0,
-                aria: { labelledby: "agenda-tab-all" }, data: { agenda_target: "panel" } do %>
-      <div class="event-list">
-        <%= render partial: "volunteer_events/event_card", collection: agenda_all.first(6), as: :event %>
-      </div>
-    <% end %>
-
-    <% @agenda_events.sort.each do |day, events| %>
-      <%= tag.div id: "agenda-panel-#{day.iso8601}", class: "agenda__panel", role: "tabpanel", tabindex: 0, hidden: true,
-                  aria: { labelledby: "agenda-tab-#{day.iso8601}" }, data: { agenda_target: "panel" } do %>
-        <p class="agenda__date"><%= l day, format: "%A, %-d %B %Y" %></p>
-        <div class="event-list">
-          <%= render partial: "volunteer_events/event_card", collection: events, as: :event %>
-        </div>
-      <% end %>
-    <% end %>
+    <p class="agenda-empty" hidden data-agenda-target="empty">
+      Belum ada kegiatan di rentang waktu ini.
+      <%= link_to "Lihat semua kegiatan", volunteer_events_path %>
+    </p>
 
     <div class="see-all">
       <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button button--secondary button--wide" %>
@@ -121,7 +117,7 @@
   </div>
   </section>
 <% elsif @upcoming_events.any? %>
-  <section class="band" aria-labelledby="next-title">
+  <section class="band band--paper" aria-labelledby="next-title">
   <div class="container">
     <header class="section-title">
       <h2 id="next-title">Kegiatan berikutnya</h2>
@@ -136,22 +132,28 @@
   </section>
 <% end %>
 
-<section class="band band--primary" aria-labelledby="promo-title">
-  <div class="container promo-band">
-    <div>
-      <h2 id="promo-title">Mengelola komunitas atau yayasan?</h2>
+<% promo_credit = photo_credit("gotong-royong") %>
+<section class="photo-band" aria-labelledby="promo-title" data-controller="parallax" data-parallax-origin-value="center">
+  <%= image_tag "photos/gotong-royong.jpg", alt: "", loading: "lazy", decoding: "async", class: "photo-band__image",
+                data: { parallax_target: "layer", speed: "0.25" } %>
+  <div class="container">
+    <div class="photo-band__card">
+      <h2 id="promo-title">Untuk komunitas dan yayasan</h2>
       <p>
-        Pasang kegiatan, baca motivasi setiap pendaftar, lalu terima atau tolak dari satu halaman.
-        Kontak relawan baru terlihat setelah Anda menerimanya.
+        Daftarkan organisasi Anda. Setelah admin memverifikasinya, Anda bisa memasang kegiatan,
+        membaca alasan setiap pendaftar, lalu menerima atau menolaknya.
       </p>
-    </div>
-    <div class="actions">
-      <% if logged_in? && current_user.organization? %>
-        <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button button--light" %>
-      <% else %>
-        <%= link_to "Daftarkan organisasi", new_user_path(role: "organization"), class: "button button--light" %>
-      <% end %>
-      <%= link_to "Lihat kegiatan yang ada", volunteer_events_path, class: "button button--outline-light" %>
+      <div class="actions">
+        <% if logged_in? && current_user.organization? %>
+          <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button button--large" %>
+        <% else %>
+          <%= link_to "Daftarkan organisasi", new_user_path(role: "organization"), class: "button button--large" %>
+        <% end %>
+        <%= link_to "Lihat kegiatan yang ada", volunteer_events_path, class: "button button--large button--secondary" %>
+      </div>
     </div>
   </div>
+  <p class="photo-band__credit container">
+    <%= link_to photo_credits_path do %>Foto: <%= promo_credit["title"] %>, oleh <%= promo_credit["author"] %> (<%= promo_credit["license"] %>)<% end %>
+  </p>
 </section>

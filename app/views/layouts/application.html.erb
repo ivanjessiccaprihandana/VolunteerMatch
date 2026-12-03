@@ -1,9 +1,23 @@
 <!DOCTYPE html>
 <html lang="id">
   <head>
-    <title><%= content_for?(:title) ? "#{yield(:title)} · VolunteerMatch" : "VolunteerMatch — Temukan kegiatan relawan" %></title>
+<% page_title = content_for?(:title) ? "#{yield(:title)} · VolunteerHub" : "VolunteerHub: kegiatan relawan dari organisasi terverifikasi" %>
+<% page_description = content_for?(:description) ? yield(:description) : "Cari kegiatan relawan dari organisasi yang sudah diverifikasi di Indonesia, lalu daftar langsung dari halaman kegiatannya." %>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="VolunteerMatch mempertemukan relawan dengan organisasi penyelenggara kegiatan sosial di Indonesia.">
+    <meta name="description" content="<%= page_description %>">
+    <link rel="canonical" href="<%= request.base_url + request.path %>">
+    <%# Link previews (WhatsApp, Telegram, social media) %>
+    <meta property="og:site_name" content="VolunteerHub">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="<%= page_title %>">
+    <meta property="og:description" content="<%= page_description %>">
+    <meta property="og:url" content="<%= request.base_url + request.path %>">
+    <meta property="og:image" content="<%= image_url(content_for?(:og_image) ? yield(:og_image) : "photos/hero.jpg") %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#14508c">
+    <link rel="icon" href="<%= image_path("brand/volunteerhub-mark.svg") %>" type="image/svg+xml">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -12,11 +26,12 @@
   </head>
 
   <body>
-    <header class="site-header">
+    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+    <%# On full-width pages the header floats over the hero photo until scrolling starts. %>
+    <header class="site-header <%= "site-header--overlay" if content_for?(:full_bleed) %>" data-controller="site-header">
       <nav class="site-nav container" aria-label="Navigasi utama">
         <%= link_to(logged_in? ? dashboard_path : root_path, class: "brand") do %>
-          <span class="brand__mark" aria-hidden="true">VM</span>
-          <span>VolunteerMatch</span>
+          <%= render "shared/logo" %>
         <% end %>
 
         <%= form_with url: volunteer_events_path, method: :get, class: "header-search", role: "search" do |form| %>
@@ -49,7 +64,7 @@
     </header>
 
     <%# Pages with a full-width photo opt out of the centered container. %>
-    <main class="site-main <%= content_for?(:full_bleed) ? "site-main--full" : "container" %>">
+    <main id="main" tabindex="-1" class="site-main <%= content_for?(:full_bleed) ? "site-main--full" : "container" %>">
       <div class="<%= "container" if content_for?(:full_bleed) %>">
       <% flash.each do |type, message| %>
         <p class="flash <%= "flash--alert" if type == "alert" %>"
@@ -73,7 +88,7 @@
     <footer class="site-footer">
       <div class="site-footer__inner container">
         <div class="site-footer__about">
-          <p class="site-footer__brand">VolunteerMatch</p>
+          <p class="site-footer__brand"><%= render "shared/logo" %></p>
           <p>Menghubungkan relawan dengan kegiatan sosial dari organisasi yang sudah diverifikasi di seluruh Indonesia.</p>
         </div>
         <nav class="site-footer__col" aria-label="Jelajahi">
@@ -90,7 +105,7 @@
         </nav>
       </div>
       <div class="site-footer__bottom container">
-        <span>&copy; <%= Time.current.year %> VolunteerMatch</span>
+        <span>&copy; <%= Time.current.year %> VolunteerHub</span>
       </div>
     </footer>
   </body>

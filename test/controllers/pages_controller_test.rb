@@ -26,9 +26,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     organization = create_user(role: :organization)
     organization.volunteer_events.create!(default_event_attributes(title: "Bersih Pantai", capacity: 10))
 
-    get root_url
+    get volunteer_events_url
 
-    assert_select "#agenda-panel-all .event-card", 1 do
+    assert_select ".event-card", 1 do
       assert_select ".event-card__media img[src*=?]", "photos/lingkungan"
       assert_select ".event-card__category", text: "Lingkungan"
       assert_select ".event-card__meta li", 2
@@ -36,13 +36,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "home agenda starts on all events and offers one tab per busy day" do
+  test "home agenda groups the next two weeks by date with quick filters" do
     organization = create_user(role: :organization)
     soon = 3.days.from_now.change(hour: 8)
     later = 9.days.from_now.change(hour: 8)
     organization.volunteer_events.create!(
       default_event_attributes(title: "Kelas Membaca", starts_at: soon, ends_at: soon + 2.hours,
-                               registration_deadline: soon - 1.day)
+                               registration_deadline: soon - 1.day, capacity: 12)
     )
     organization.volunteer_events.create!(
       default_event_attributes(title: "Tanam Pohon", starts_at: later, ends_at: later + 2.hours,
@@ -55,16 +55,28 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     get root_url
 
-    assert_select ".agenda-day:not(.agenda-day--all)", PagesController::AGENDA_DAYS
-    assert_select "[role=tab]", 3
-    assert_select "[role=tab][aria-selected=true]#agenda-tab-all"
-    assert_select "[role=tab][href=?]", volunteer_events_path(date: soon.to_date.iso8601)
-    assert_select "#agenda-panel-all:not([hidden])" do
-      assert_select "a", text: "Kelas Membaca"
-      assert_select "a", text: "Tanam Pohon"
+    assert_select ".agenda-filters[hidden] .agenda-filter", 4
+    assert_select ".agenda-filter[aria-pressed=true]", text: /Semua\s+2/
+    assert_select ".agenda-group", 2
+    assert_select ".agenda-group[data-date=?]", soon.to_date.iso8601 do
+      assert_select ".agenda-group__day", soon.day.to_s
+      assert_select ".agenda-row" do
+        assert_select ".agenda-row__link[href=?]", volunteer_event_path(VolunteerEvent.find_by!(title: "Kelas Membaca")), text: "Kelas Membaca"
+        assert_select ".agenda-row__places", "12 tempat tersisa"
+      end
     end
-    assert_select "[role=tabpanel][hidden]", 2
-    assert_select "[role=tabpanel] a", text: "Terlalu Jauh", count: 0
+    assert_select ".agenda-row__title", text: "Terlalu Jauh", count: 0
+  end
+
+  test "a closed event in the agenda says so instead of showing places left" do
+    organization = create_user(role: :organization)
+    event = organization.volunteer_events.create!(default_event_attributes(capacity: 25))
+    event.update_column(:registration_deadline, 1.hour.ago)
+
+    get root_url
+
+    assert_select ".agenda-row__places--closed", "Pendaftaran ditutup"
+    assert_select ".agenda-row__places", text: /tempat tersisa/, count: 0
   end
 
   test "home shows every category tile with its event count" do
@@ -95,6 +107,36 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get new_user_url(role: "organization")
 
     assert_select "select[name=?] option[selected][value=?]", "user[role]", "organization"
+  end
+
+  test "pages carry the VolunteerHub logo and favicon" do
+    get root_url
+
+    assert_select "title", /VolunteerHub/
+    assert_select "link[rel=icon][type='image/svg+xml'][href*=?]", "volunteerhub-mark"
+    assert_select "header .brand svg.logo[aria-label=VolunteerHub]"
+    assert_select "footer svg.logo"
+  end
+
+  test "pages offer a skip link and link previews" do
+    get root_url
+
+    assert_select "a.skip-link[href='#main']"
+    assert_select "main#main"
+    assert_select "meta[property='og:title'][content*=?]", "VolunteerHub"
+    assert_select "meta[property='og:image'][content^=?]", "http"
+  end
+
+  test "home states real counts instead of slogans" do
+    organization = create_user(role: :organization)
+    2.times { organization.volunteer_events.create!(default_event_attributes) }
+    closed = organization.volunteer_events.create!(default_event_attributes)
+    closed.update_column(:registration_deadline, 1.hour.ago)
+
+    get root_url
+
+    assert_select ".hero-photo p", text: /2 kegiatan sedang membuka pendaftaran dari\s+1 organisasi terverifikasi/
+    assert_select ".steps", 0
   end
 
   test "privacy and terms pages render" do
