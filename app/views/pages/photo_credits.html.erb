@@ -3,20 +3,20 @@
 <article class="prose">
   <h1>Kredit foto</h1>
   <p>
-    Foto kegiatan di VolunteerMatch berasal dari Wikimedia Commons dan dipakai sesuai lisensinya.
+    Foto kegiatan di VolunteerHub berasal dari Wikimedia Commons dan dipakai sesuai lisensinya.
     Semua foto hanya diperkecil ukurannya, tanpa perubahan lain.
   </p>
 
   <ul class="credit-list">
     <% MediaHelper::PHOTO_CREDITS.each do |key, credit| %>
       <li>
-        <%= image_tag (key == "hero" ? "photos/hero.jpg" : category_photo_path(key)), alt: "", loading: "lazy" %>
+        <%= image_tag credited_photo_path(key), alt: "", loading: "lazy" %>
         <div>
           <p class="credit-list__title"><%= link_to credit["title"], credit["source_url"], rel: "noopener" %></p>
           <p class="text-muted">
             Foto oleh <%= credit["author"] %>, lisensi
             <%= link_to credit["license"], credit["license_url"], rel: "noopener license" %>.
-            Dipakai untuk <%= key == "hero" ? "foto utama beranda" : "kategori #{key}" %>.
+            Dipakai untuk <%= photo_usage(key) %>.
           </p>
         </div>
       </li>
