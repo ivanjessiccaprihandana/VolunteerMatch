@@ -1,9 +1,17 @@
-# VolunteerMatch
+<p align="center">
+  <img src="app/assets/images/brand/volunteerhub-logo.svg" alt="VolunteerHub" width="360">
+</p>
+
+# VolunteerHub
 
 Aplikasi web Ruby on Rails yang mempertemukan relawan dengan organisasi
 penyelenggara kegiatan sosial. Organisasi yang telah diverifikasi admin
 mempublikasikan kegiatan, relawan mendaftar, dan kedua pihak diberi kabar
 lewat email di setiap langkah.
+
+> Proyek ini awalnya bernama VolunteerMatch. Nama teknis di balik layar (modul
+> Ruby, nama database, dan variabel `VOLUNTEERMATCH_*`) sengaja tidak diubah
+> supaya konfigurasi yang sudah ada tetap berjalan.
 
 > Mau belajar Ruby dan Rails dari proyek ini? Baca
 > [docs/PANDUAN-BELAJAR.md](docs/PANDUAN-BELAJAR.md).
@@ -114,7 +122,7 @@ Isi `.env`. Penjelasan lengkap setiap variabel ada di
 | Variabel | Wajib | Keterangan |
 |---|---|---|
 | `SECRET_KEY_BASE` | ya | Buat dengan `bin/rails secret` |
-| `APP_HOST` | ya | Domain publik, misalnya `volunteermatch.org`. Dipakai untuk tautan email dan pemblokiran host lain |
+| `APP_HOST` | ya | Domain publik, misalnya `volunteerhub.example.org`. Dipakai untuk tautan email dan pemblokiran host lain |
 | `DATABASE_URL` / `POSTGRES_PASSWORD` | ya | Koneksi PostgreSQL |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | ya | Server SMTP (Brevo, Mailgun, SendGrid, SES, Gmail app password, dan sejenisnya) |
 | `MAIL_FROM` | ya | Alamat pengirim email |

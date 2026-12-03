@@ -5,7 +5,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get new_user_url
 
     assert_response :success
-    assert_select "h1", "Buat Akun VolunteerMatch"
+    assert_select "h1", "Buat Akun VolunteerHub"
     assert_select "form[action=?][method=?]", users_path, "post"
   end
 

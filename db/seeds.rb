@@ -20,7 +20,7 @@ def seed_user(email:, name:, role:)
   end
 end
 
-admin = seed_user(email: "admin@example.com", name: "Admin VolunteerMatch", role: :admin)
+admin = seed_user(email: "admin@example.com", name: "Admin VolunteerHub", role: :admin)
 
 verified_org = seed_user(email: "org@example.com", name: "Rina Pengelola", role: :organization)
 verified_org.organization_profile || verified_org.create_organization_profile!(

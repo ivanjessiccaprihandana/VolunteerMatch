@@ -1,4 +1,6 @@
 <% content_for :title, @event.title %>
+<% content_for :description, truncate(@event.description.squish, length: 160) %>
+<% content_for :og_image, category_photo_path(@event.category) %>
 
 <header class="page-header">
   <div class="page-header__copy">
@@ -7,7 +9,7 @@
     <p class="lead">
       Diselenggarakan oleh <%= @event.organization.organization_profile&.organization_name.presence || @event.organization.name %>
       <% if @event.organization.verified_organization? %>
-        <span class="badge" title="Organisasi telah diverifikasi admin VolunteerMatch">✓ Terverifikasi</span>
+        <span class="badge" title="Organisasi telah diverifikasi admin VolunteerHub">✓ Terverifikasi</span>
       <% end %>
     </p>
   </div>
