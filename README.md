@@ -9,6 +9,8 @@ penyelenggara kegiatan sosial. Organisasi yang telah diverifikasi admin
 mempublikasikan kegiatan, relawan mendaftar, dan kedua pihak diberi kabar
 lewat email di setiap langkah.
 
+![Screenshot](docs/screenshot.png)
+
 > Proyek ini awalnya bernama VolunteerMatch. Nama teknis di balik layar (modul
 > Ruby, nama database, dan variabel `VOLUNTEERMATCH_*`) sengaja tidak diubah
 > supaya konfigurasi yang sudah ada tetap berjalan.
@@ -239,3 +241,7 @@ tambahkan juga kreditnya di file itu. Ikon dari [Lucide](https://lucide.dev)
 - Rate limit disimpan di file cache lokal, sehingga hanya berlaku per server.
   Jika menjalankan lebih dari satu server, gunakan Redis atau Solid Cache.
 - Belum ada fitur moderasi kegiatan atau laporan penyalahgunaan dari pengguna.
+
+## Author
+
+**Ivan Dhany Jessicca Prihandana** · [GitHub @ivanjessiccaprihandana](https://github.com/ivanjessiccaprihandana)
