@@ -160,4 +160,18 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_match "default-src 'self'", response.headers["Content-Security-Policy"]
   end
+
+  test "home counts volunteers who showed up in the field" do
+    get root_url
+    assert_no_match "turun langsung", response.body
+
+    organization = create_user(role: :organization)
+    event = organization.volunteer_events.create!(default_event_attributes)
+    registration = event.event_registrations.create!(volunteer: create_user, motivation: "Ikut")
+    registration.transition_to(:accepted)
+    travel_to(event.starts_at + 1.hour) { registration.update!(attended_at: Time.current) }
+
+    get root_url
+    assert_match "1 relawan sudah turun langsung ke lapangan", response.body
+  end
 end

@@ -37,6 +37,21 @@
     <%= form.text_field :location, required: true, placeholder: "Jakarta" %>
   </div>
 
+  <div class="field field--full">
+    <%= form.label :meeting_point, "Titik kumpul (opsional)" %>
+    <%= form.text_field :meeting_point,
+                        maxlength: 255,
+                        placeholder: "Contoh: Gerbang utama Pantai Ancol, dekat pos jaga" %>
+  </div>
+
+  <div class="field field--full">
+    <%= form.label :what_to_bring, "Yang perlu dibawa relawan (opsional)" %>
+    <%= form.text_area :what_to_bring,
+                       maxlength: 2_000,
+                       placeholder: "Contoh: sarung tangan, botol minum isi ulang, topi, pakaian yang boleh kotor" %>
+    <small>Ditampilkan di halaman kegiatan dan dikirim lewat email pengingat sehari sebelum kegiatan.</small>
+  </div>
+
   <div class="field">
     <%= form.label :starts_at, "Waktu mulai" %>
     <%= form.datetime_local_field :starts_at, required: true %>

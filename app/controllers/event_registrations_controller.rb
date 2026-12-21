@@ -2,8 +2,8 @@ class EventRegistrationsController < ApplicationController
   before_action :require_login
   before_action :set_event
   before_action :require_volunteer, only: %i[create cancel]
-  before_action :require_event_owner, only: %i[accept reject]
-  before_action :set_registration, only: %i[accept reject cancel]
+  before_action :require_event_owner, only: %i[accept reject attendance]
+  before_action :set_registration, only: %i[accept reject cancel attendance]
   before_action :require_registration_owner, only: :cancel
 
   def create
@@ -35,6 +35,17 @@ class EventRegistrationsController < ApplicationController
     end
 
     update_status(:cancelled, "Pendaftaran berhasil dibatalkan.")
+  end
+
+  # The organizer marks who actually showed up, after the event started.
+  def attendance
+    attended = ActiveModel::Type::Boolean.new.cast(params[:attended])
+
+    if @registration.update(attended_at: (Time.current if attended))
+      redirect_to @event, notice: attended ? "Kehadiran #{@registration.volunteer.name} dicatat." : "Tanda hadir dihapus."
+    else
+      redirect_to @event, alert: @registration.errors.full_messages.to_sentence
+    end
   end
 
   private

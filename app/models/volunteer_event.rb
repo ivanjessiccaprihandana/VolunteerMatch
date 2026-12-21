@@ -15,7 +15,10 @@ class VolunteerEvent < ApplicationRecord
     cancelled: 3
   }
 
-  normalizes :title, :location, with: ->(value) { value.to_s.squish }
+  normalizes :title, :location, :meeting_point, with: ->(value) { value.to_s.squish }
+
+  # A new date needs a new reminder.
+  before_save -> { self.reminder_sent_at = nil }, if: :will_save_change_to_starts_at?
 
   scope :upcoming, -> {
     published.where("starts_at >= ?", Time.current).order(:starts_at)
@@ -69,6 +72,8 @@ class VolunteerEvent < ApplicationRecord
   validates :description, presence: true, length: { maximum: 10_000 }
   validates :category, presence: true, inclusion: { in: CATEGORIES }
   validates :location, presence: true, length: { maximum: 255 }
+  validates :meeting_point, length: { maximum: 255 }
+  validates :what_to_bring, length: { maximum: 2_000 }
   validates :starts_at, presence: true
   validates :ends_at, presence: true
   validates :registration_deadline, presence: true

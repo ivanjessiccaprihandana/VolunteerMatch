@@ -24,6 +24,14 @@
       <%= simple_format @event.description %>
     </section>
 
+    <% if @event.what_to_bring.present? %>
+      <section class="panel">
+        <p class="eyebrow">Persiapan lapangan</p>
+        <h2>Yang perlu dibawa</h2>
+        <%= simple_format @event.what_to_bring %>
+      </section>
+    <% end %>
+
     <% if logged_in? && @event.organization == current_user %>
       <section class="panel">
         <div class="page-header">
@@ -32,13 +40,21 @@
             <h2>Daftar Pendaftar</h2>
           </div>
         </div>
+        <% if @event.started? && !@event.cancelled? %>
+          <p class="text-muted">Tandai relawan yang benar-benar hadir. Jam kontribusi mereka akan tercatat di jejak aksi.</p>
+        <% end %>
 
         <% if @event_registrations.any? %>
           <% @event_registrations.each do |registration| %>
             <article class="application-card">
               <div class="application-card__header">
                 <h3><%= registration.volunteer.name %></h3>
-                <%= status_badge(registration) %>
+                <span class="actions">
+                  <% if registration.attended? %>
+                    <span class="badge">✓ Hadir</span>
+                  <% end %>
+                  <%= status_badge(registration) %>
+                </span>
               </div>
               <p><strong>Motivasi:</strong> <%= registration.motivation %></p>
               <% if registration.accepted? %>
@@ -50,7 +66,17 @@
                 <p class="text-muted">Kontak relawan akan terlihat setelah pendaftaran diterima.</p>
               <% end %>
 
-              <% if registration.pending? %>
+              <% if registration.accepted? && @event.started? && !@event.cancelled? %>
+                <div class="actions">
+                  <%= button_to registration.attended? ? "Hapus tanda hadir" : "Tandai hadir",
+                                attendance_volunteer_event_event_registration_path(@event, registration),
+                                method: :patch,
+                                params: { attended: !registration.attended? },
+                                class: ("button--secondary" if registration.attended?) %>
+                </div>
+              <% end %>
+
+              <% if registration.pending? && !@event.started? %>
                 <div class="actions">
                   <%= button_to "Terima",
                                 accept_volunteer_event_event_registration_path(
@@ -88,6 +114,9 @@
               <%= status_badge(@event_registration) %>
             </div>
             <p><strong>Motivasi:</strong> <%= @event_registration.motivation %></p>
+            <% if @event_registration.attended? %>
+              <p>✓ Anda tercatat hadir. Terima kasih sudah turun langsung!</p>
+            <% end %>
 
             <% if @event.cancelled? %>
               <div class="empty-state">
@@ -152,6 +181,9 @@
             Pukul <%= l @event.starts_at, format: "%H.%M" %>–<%= l @event.ends_at, format: "%H.%M" %> WIB
           </p>
           <p class="text-muted"><%= @event.location %></p>
+          <% if @event.meeting_point.present? %>
+            <p class="text-muted">Titik kumpul: <%= @event.meeting_point %></p>
+          <% end %>
         </div>
       </div>
       <%= slot_meter(@event) %>

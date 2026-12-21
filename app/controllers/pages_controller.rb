@@ -17,6 +17,10 @@ class PagesController < ApplicationController
     # Only events still taking registrations, so the hero never overstates.
     @open_event_count = upcoming.where("registration_deadline > ?", Time.current).count
     @verified_organization_count = OrganizationProfile.verified.count
+
+    attended = EventRegistration.attended
+    @attended_volunteer_count = attended.distinct.count(:volunteer_id)
+    @field_hours = attended.total_hours
   end
 
   def privacy

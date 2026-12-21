@@ -145,6 +145,25 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert registration.reload.pending?
   end
 
+  test "organizer marks an accepted volunteer as present after the event started" do
+    registration = create_registration(@volunteer)
+    registration.transition_to(:accepted)
+
+    travel_to @event.starts_at + 1.hour do
+      login_as(@other_organization)
+      patch attendance_volunteer_event_event_registration_url(@event, registration), params: { attended: true }
+      assert_nil registration.reload.attended_at, "only the owner may mark attendance"
+
+      login_as(@organization)
+      patch attendance_volunteer_event_event_registration_url(@event, registration), params: { attended: true }
+      assert registration.reload.attended?
+
+      login_as(@volunteer)
+      get dashboard_url
+      assert_select "dd", text: "3"
+    end
+  end
+
   test "event owner can see the applicants" do
     registration = create_registration(@volunteer)
     login_as(@organization)

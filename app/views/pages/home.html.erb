@@ -14,6 +14,12 @@
       <% end %>
       Pilih yang sesuai jadwal Anda, kirim pendaftaran, lalu tunggu jawaban dari penyelenggara.
     </p>
+    <% if @attended_volunteer_count.positive? %>
+      <p>
+        Sejauh ini <%= @attended_volunteer_count %> relawan sudah turun langsung ke lapangan,
+        total <%= format_hours(@field_hours) %> jam.
+      </p>
+    <% end %>
   </div>
   <p class="hero-photo__credit container">
     <%= link_to photo_credits_path do %>Foto: <%= hero_credit["title"] %>, oleh <%= hero_credit["author"] %> (<%= hero_credit["license"] %>)<% end %>

@@ -21,6 +21,8 @@ id:
         description: Deskripsi
         category: Kategori
         location: Lokasi
+        meeting_point: Titik kumpul
+        what_to_bring: Yang perlu dibawa
         starts_at: Waktu mulai
         ends_at: Waktu selesai
         registration_deadline: Batas pendaftaran
@@ -32,6 +34,7 @@ id:
         volunteer_event: Kegiatan
         motivation: Motivasi
         status: Status
+        attended_at: Kehadiran
       volunteer_profile:
         phone: Nomor telepon
         city: Kota
@@ -96,3 +99,5 @@ id:
               not_accepting_registrations: tidak menerima pendaftaran
             status:
               capacity_full: tidak dapat diterima karena kapasitas sudah penuh
+            attended_at:
+              not_allowed_yet: hanya bisa dicatat untuk relawan yang diterima, setelah kegiatan dimulai

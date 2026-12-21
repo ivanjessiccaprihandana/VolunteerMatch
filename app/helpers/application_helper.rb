@@ -21,6 +21,11 @@ module ApplicationHelper
     end
   end
 
+  # 12.5 -> "12,5", 3.0 -> "3"
+  def format_hours(hours)
+    number_with_precision(hours, precision: 1, strip_insignificant_zeros: true)
+  end
+
   def role_label(user)
     I18n.t("activerecord.enums.user.role.#{user.role}")
   end

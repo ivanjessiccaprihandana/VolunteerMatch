@@ -25,6 +25,12 @@ class RegistrationMailer < ApplicationMailer
          subject: "Kegiatan dibatalkan: #{@event.title}"
   end
 
+  # To the volunteer: the event is within a day.
+  def event_reminder
+    mail to: @volunteer.email,
+         subject: "Pengingat kegiatan: #{@event.title}"
+  end
+
   private
 
   def set_registration
