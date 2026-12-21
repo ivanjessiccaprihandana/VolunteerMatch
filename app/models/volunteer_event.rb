@@ -82,6 +82,8 @@ class VolunteerEvent < ApplicationRecord
 
   validate :organization_account_required
   validate :organization_verified_to_publish
+  validate :cancellation_is_final
+  validate :stays_visible_to_registrants
   validate :starts_in_future, if: -> { new_record? || will_save_change_to_starts_at? }
   validate :ends_after_start
   validate :registration_closes_before_start
@@ -135,6 +137,22 @@ class VolunteerEvent < ApplicationRecord
     return if organization.nil? || organization.verified_organization?
 
     errors.add(:status, :organization_not_verified)
+  end
+
+  # Volunteers were already emailed that the event is off, so it stays off.
+  def cancellation_is_final
+    return unless will_save_change_to_status? && status_in_database == "cancelled"
+
+    errors.add(:status, :cancellation_final)
+  end
+
+  # Drafts are hidden from everyone but the owner, so volunteers who signed
+  # up would lose sight of the event.
+  def stays_visible_to_registrants
+    return unless draft? && will_save_change_to_status? && persisted?
+    return unless event_registrations.exists?
+
+    errors.add(:status, :draft_with_registrations)
   end
 
   def starts_in_future

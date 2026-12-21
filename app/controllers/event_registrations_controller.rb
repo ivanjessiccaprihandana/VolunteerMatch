@@ -64,6 +64,11 @@ class EventRegistrationsController < ApplicationController
   end
 
   def decide(status, success_message)
+    if @event.cancelled? || @event.started?
+      redirect_to @event, alert: "Kegiatan ini sudah dibatalkan atau sudah dimulai."
+      return
+    end
+
     unless @registration.pending?
       redirect_to @event, alert: "Pendaftaran ini sudah diproses."
       return

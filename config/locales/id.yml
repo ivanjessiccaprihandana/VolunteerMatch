@@ -72,6 +72,12 @@ id:
               organization_not_verified: >-
                 tidak dapat dipublikasikan sebelum organisasi Anda diverifikasi admin.
                 Simpan sebagai draf terlebih dahulu
+              draft_with_registrations: >-
+                tidak dapat dikembalikan ke draf karena sudah ada pendaftar.
+                Ubah menjadi Ditutup atau Dibatalkan
+              cancellation_final: >-
+                tidak dapat diubah karena kegiatan sudah dibatalkan dan relawan sudah diberi tahu.
+                Buat kegiatan baru jika ingin menjadwalkan ulang
             starts_at:
               must_be_in_future: harus di masa mendatang
             ends_at:

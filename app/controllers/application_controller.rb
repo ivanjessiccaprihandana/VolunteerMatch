@@ -6,7 +6,13 @@ class ApplicationController < ActionController::Base
   def current_user
     return unless session[:user_id]
 
-    @current_user ||= User.find_by(id: session[:user_id])
+    @current_user ||= User.find_by(id: session[:user_id]).then do |user|
+      next user if user && session[:password_fingerprint] == user.password_fingerprint
+
+      # Password changed or account gone: drop the stale session once.
+      reset_session
+      nil
+    end
   end
 
   def logged_in?
@@ -16,6 +22,7 @@ class ApplicationController < ActionController::Base
   def log_in(user)
     reset_session
     session[:user_id] = user.id
+    session[:password_fingerprint] = user.password_fingerprint
   end
 
   def require_login

@@ -32,6 +32,12 @@ class User < ApplicationRecord
   end
 
   generates_token_for :password_reset, expires_in: PASSWORD_RESET_TTL do
+    password_fingerprint
+  end
+
+  # Changes whenever the password changes. Stored in the session at login so
+  # a new password signs out every other device too.
+  def password_fingerprint
     password_salt.last(10)
   end
 
@@ -69,16 +75,27 @@ class User < ApplicationRecord
     organization_profile&.organization_name.presence || name
   end
 
-  # Upcoming published events that still have people waiting on them.
+  # Upcoming events, in any status but cancelled, that still have people
+  # waiting on them. Closed and draft events count too: deleting the account
+  # would remove them without telling anyone.
   def events_with_active_volunteers
-    volunteer_events.published
+    volunteer_events.where.not(status: :cancelled)
                     .where("starts_at > ?", Time.current)
                     .joins(:event_registrations)
                     .merge(EventRegistration.active)
                     .distinct
   end
 
+  # Nobody may vanish while others still count on them: organizations with
+  # active volunteers, or volunteers still signed up for an upcoming event.
   def deletable?
-    !organization? || events_with_active_volunteers.none?
+    if organization?
+      events_with_active_volunteers.none?
+    else
+      event_registrations.active
+                         .joins(:volunteer_event)
+                         .where("volunteer_events.starts_at > ?", Time.current)
+                         .none?
+    end
   end
 end

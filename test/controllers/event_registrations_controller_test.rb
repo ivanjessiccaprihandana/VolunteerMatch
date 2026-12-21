@@ -119,6 +119,32 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert registration.reload.pending?
   end
 
+  test "organizer cannot accept applicants of a cancelled event" do
+    registration = create_registration(@volunteer)
+    @event.update!(status: :cancelled)
+    login_as(@organization)
+    clear_enqueued_jobs
+
+    assert_no_enqueued_emails do
+      patch accept_volunteer_event_event_registration_url(@event, registration)
+    end
+
+    assert_redirected_to volunteer_event_url(@event)
+    assert registration.reload.pending?
+  end
+
+  test "organizer cannot accept applicants once the event started" do
+    registration = create_registration(@volunteer)
+    login_as(@organization)
+
+    travel_to @event.starts_at + 1.hour do
+      patch accept_volunteer_event_event_registration_url(@event, registration)
+    end
+
+    assert_redirected_to volunteer_event_url(@event)
+    assert registration.reload.pending?
+  end
+
   test "event owner can see the applicants" do
     registration = create_registration(@volunteer)
     login_as(@organization)
