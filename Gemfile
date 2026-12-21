@@ -6,7 +6,7 @@ gem "rails", "~> 8.1.4"
 
 # Web server and database
 gem "puma", ">= 5.0"
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 
 # Front end: classic asset pipeline, import maps, and Hotwire
 gem "sprockets-rails"
