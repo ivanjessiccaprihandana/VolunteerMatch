@@ -15,7 +15,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get login_url
 
     assert_response :success
-    assert_select "h1", "Masuk ke VolunteerMatch"
+    assert_select "h1", "Masuk ke VolunteerHub"
     assert_select "form[action=?][method=?]", login_path, "post"
   end
 

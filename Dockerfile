@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Production image for VolunteerMatch.
+# Production image for VolunteerHub.
 #
 #   docker build -t volunteermatch .
 #   docker run -p 3000:3000 --env-file .env volunteermatch

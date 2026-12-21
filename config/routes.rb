@@ -31,6 +31,7 @@ Rails.application.routes.draw do
         patch :accept
         patch :reject
         patch :cancel
+        patch :attendance
       end
     end
   end

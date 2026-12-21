@@ -26,4 +26,15 @@ class OrganizationProfileTest < ActiveSupport::TestCase
 
     assert_not profile.verified?
   end
+
+  test "renaming a verified organization needs a new verification" do
+    profile = create_user(role: :organization).organization_profile
+    assert profile.verified?
+
+    profile.update!(city: "Bandung")
+    assert profile.reload.verified?, "other edits keep the verification"
+
+    profile.update!(organization_name: "Nama Lain")
+    assert_not profile.reload.verified?
+  end
 end

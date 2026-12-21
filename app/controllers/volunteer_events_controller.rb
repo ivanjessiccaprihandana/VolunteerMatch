@@ -112,6 +112,8 @@ class VolunteerEventsController < ApplicationController
       :description,
       :category,
       :location,
+      :meeting_point,
+      :what_to_bring,
       :starts_at,
       :ends_at,
       :registration_deadline,

@@ -21,6 +21,8 @@ id:
         description: Deskripsi
         category: Kategori
         location: Lokasi
+        meeting_point: Titik kumpul
+        what_to_bring: Yang perlu dibawa
         starts_at: Waktu mulai
         ends_at: Waktu selesai
         registration_deadline: Batas pendaftaran
@@ -32,6 +34,7 @@ id:
         volunteer_event: Kegiatan
         motivation: Motivasi
         status: Status
+        attended_at: Kehadiran
       volunteer_profile:
         phone: Nomor telepon
         city: Kota
@@ -72,6 +75,12 @@ id:
               organization_not_verified: >-
                 tidak dapat dipublikasikan sebelum organisasi Anda diverifikasi admin.
                 Simpan sebagai draf terlebih dahulu
+              draft_with_registrations: >-
+                tidak dapat dikembalikan ke draf karena sudah ada pendaftar.
+                Ubah menjadi Ditutup atau Dibatalkan
+              cancellation_final: >-
+                tidak dapat diubah karena kegiatan sudah dibatalkan dan relawan sudah diberi tahu.
+                Buat kegiatan baru jika ingin menjadwalkan ulang
             starts_at:
               must_be_in_future: harus di masa mendatang
             ends_at:
@@ -90,3 +99,5 @@ id:
               not_accepting_registrations: tidak menerima pendaftaran
             status:
               capacity_full: tidak dapat diterima karena kapasitas sudah penuh
+            attended_at:
+              not_allowed_yet: hanya bisa dicatat untuk relawan yang diterima, setelah kegiatan dimulai

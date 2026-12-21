@@ -43,6 +43,18 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     assert @user.reload.authenticate("passwordbaru1")
   end
 
+  test "a new password signs out other devices" do
+    login_as(@user)
+    get dashboard_url
+    assert_response :success
+
+    # Reset from "another device": change the password directly.
+    @user.update!(password: "passwordbaru1", password_confirmation: "passwordbaru1")
+
+    get dashboard_url
+    assert_redirected_to login_url
+  end
+
   test "token works only once" do
     token = @user.generate_token_for(:password_reset)
 

@@ -16,6 +16,12 @@ class MediaHelperTest < ActionView::TestCase
     end
   end
 
+  test "every credited photo file exists" do
+    MediaHelper::PHOTO_CREDITS.each_key do |key|
+      assert Rails.root.join("app/assets/images", credited_photo_path(key)).exist?, "missing photo for #{key}"
+    end
+  end
+
   test "every photo has a credit with author, license and source" do
     MediaHelper::PHOTO_CREDITS.each do |key, credit|
       %w[title author license license_url source_url].each do |field|

@@ -12,6 +12,14 @@ class EventRegistration < ApplicationRecord
   }
 
   scope :active, -> { where(status: %i[pending accepted]) }
+  scope :attended, -> { where.not(attended_at: nil) }
+
+  # Hours spent in the field, summed over the events of these registrations.
+  def self.total_hours
+    seconds = joins(:volunteer_event)
+              .sum(Arel.sql("EXTRACT(EPOCH FROM volunteer_events.ends_at - volunteer_events.starts_at)"))
+    (seconds.to_f / 3600).round(1)
+  end
 
   validates :motivation, presence: true, length: { maximum: 1_000 }
   validates :status, presence: true
@@ -26,6 +34,7 @@ class EventRegistration < ApplicationRecord
   validate :volunteer_account_required
   validate :event_must_accept_registrations, on: :create
   validate :capacity_must_be_available, if: :being_accepted?
+  validate :attendance_after_start, if: -> { attended_at.present? && will_save_change_to_attended_at? }
 
   after_create_commit :notify_organization_of_registration
 
@@ -39,6 +48,10 @@ class EventRegistration < ApplicationRecord
 
     notify_status_change if changed
     changed
+  end
+
+  def attended?
+    attended_at.present?
   end
 
   def cancellable?
@@ -57,6 +70,13 @@ class EventRegistration < ApplicationRecord
     return if volunteer_event.nil? || volunteer_event.registration_open?
 
     errors.add(:volunteer_event, :not_accepting_registrations)
+  end
+
+  # Only someone who was accepted can have shown up, and only once it began.
+  def attendance_after_start
+    return if accepted? && volunteer_event.started? && !volunteer_event.cancelled?
+
+    errors.add(:attended_at, :not_allowed_yet)
   end
 
   def capacity_must_be_available

@@ -29,6 +29,16 @@
     <h2><%= current_user.name %></h2>
     <p class="text-muted"><%= current_user.email %></p>
     <span class="badge"><%= role_label(current_user) %></span>
+
+    <% if current_user.volunteer? %>
+      <dl class="info-grid info-grid--spaced">
+        <div><dt>Kegiatan dihadiri</dt><dd><%= @attended_count %></dd></div>
+        <div><dt>Jam kontribusi</dt><dd><%= format_hours(@contribution_hours) %></dd></div>
+      </dl>
+      <% if @attended_count.zero? %>
+        <p class="text-muted">Jejak aksi Anda tercatat setelah penyelenggara menandai Anda hadir.</p>
+      <% end %>
+    <% end %>
   </aside>
 
   <div>
@@ -68,6 +78,9 @@
                 <%= link_to registration.volunteer_event.title,
                             registration.volunteer_event %>
                 <span class="actions">
+                  <% if registration.attended? %>
+                    <span class="badge">✓ Hadir</span>
+                  <% end %>
                   <% if registration.volunteer_event.cancelled? %>
                     <span class="badge badge--cancelled">Kegiatan dibatalkan</span>
                   <% end %>

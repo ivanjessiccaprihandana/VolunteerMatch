@@ -17,4 +17,8 @@ class OrganizationProfile < ApplicationRecord
             allow_blank: true
 
   scope :verified, -> { where(verified: true) }
+
+  # The admin verified this name, so a new name needs a new check.
+  before_save -> { self.verified = false },
+              if: -> { organization_name_changed? && persisted? && !verified_changed? }
 end

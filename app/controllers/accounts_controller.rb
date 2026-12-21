@@ -12,7 +12,9 @@ class AccountsController < ApplicationController
     end
 
     unless current_user.deletable?
-      flash.now[:alert] = "Batalkan dulu kegiatan mendatang yang masih memiliki relawan aktif."
+      flash.now[:alert] = current_user.organization? ?
+        "Batalkan dulu kegiatan mendatang yang masih memiliki relawan aktif." :
+        "Batalkan dulu pendaftaran Anda pada kegiatan mendatang."
       return render :edit, status: :unprocessable_entity
     end
 

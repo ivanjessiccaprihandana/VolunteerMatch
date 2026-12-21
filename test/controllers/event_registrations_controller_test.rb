@@ -119,6 +119,51 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert registration.reload.pending?
   end
 
+  test "organizer cannot accept applicants of a cancelled event" do
+    registration = create_registration(@volunteer)
+    @event.update!(status: :cancelled)
+    login_as(@organization)
+    clear_enqueued_jobs
+
+    assert_no_enqueued_emails do
+      patch accept_volunteer_event_event_registration_url(@event, registration)
+    end
+
+    assert_redirected_to volunteer_event_url(@event)
+    assert registration.reload.pending?
+  end
+
+  test "organizer cannot accept applicants once the event started" do
+    registration = create_registration(@volunteer)
+    login_as(@organization)
+
+    travel_to @event.starts_at + 1.hour do
+      patch accept_volunteer_event_event_registration_url(@event, registration)
+    end
+
+    assert_redirected_to volunteer_event_url(@event)
+    assert registration.reload.pending?
+  end
+
+  test "organizer marks an accepted volunteer as present after the event started" do
+    registration = create_registration(@volunteer)
+    registration.transition_to(:accepted)
+
+    travel_to @event.starts_at + 1.hour do
+      login_as(@other_organization)
+      patch attendance_volunteer_event_event_registration_url(@event, registration), params: { attended: true }
+      assert_nil registration.reload.attended_at, "only the owner may mark attendance"
+
+      login_as(@organization)
+      patch attendance_volunteer_event_event_registration_url(@event, registration), params: { attended: true }
+      assert registration.reload.attended?
+
+      login_as(@volunteer)
+      get dashboard_url
+      assert_select "dd", text: "3"
+    end
+  end
+
   test "event owner can see the applicants" do
     registration = create_registration(@volunteer)
     login_as(@organization)

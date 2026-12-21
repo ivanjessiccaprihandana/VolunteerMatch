@@ -66,6 +66,17 @@ class VolunteerEventLifecycleTest < ActiveSupport::TestCase
     assert pending.reload.pending?
   end
 
+  test "a cancelled event cannot be published again" do
+    event = @organization.volunteer_events.create!(default_event_attributes)
+    event.update!(status: :cancelled)
+
+    assert_not event.update(status: :published)
+    assert event.errors.of_kind?(:status, :cancellation_final)
+
+    # Other edits on a cancelled event still work.
+    assert event.reload.update(title: "Penanaman Pohon (batal)")
+  end
+
   test "with_accepted_count loads accepted volunteers without extra queries" do
     event = @organization.volunteer_events.create!(default_event_attributes)
     event.event_registrations.create!(volunteer: create_user, motivation: "Ikut").transition_to(:accepted)
@@ -98,5 +109,15 @@ class VolunteerEventLifecycleTest < ActiveSupport::TestCase
 
     assert_equal 8, event.starts_at.hour
     assert_equal 1, event.starts_at.utc.hour
+  end
+
+  test "an event with registrations cannot go back to draft" do
+    event = @organization.volunteer_events.create!(default_event_attributes)
+    assert event.update(status: :draft), "no registrations yet, so draft is fine"
+    event.update!(status: :published)
+    event.event_registrations.create!(volunteer: create_user, motivation: "Ikut")
+
+    assert_not event.update(status: :draft)
+    assert event.errors.of_kind?(:status, :draft_with_registrations)
   end
 end

@@ -15,7 +15,10 @@ class VolunteerEvent < ApplicationRecord
     cancelled: 3
   }
 
-  normalizes :title, :location, with: ->(value) { value.to_s.squish }
+  normalizes :title, :location, :meeting_point, with: ->(value) { value.to_s.squish }
+
+  # A new date needs a new reminder.
+  before_save -> { self.reminder_sent_at = nil }, if: :will_save_change_to_starts_at?
 
   scope :upcoming, -> {
     published.where("starts_at >= ?", Time.current).order(:starts_at)
@@ -69,6 +72,8 @@ class VolunteerEvent < ApplicationRecord
   validates :description, presence: true, length: { maximum: 10_000 }
   validates :category, presence: true, inclusion: { in: CATEGORIES }
   validates :location, presence: true, length: { maximum: 255 }
+  validates :meeting_point, length: { maximum: 255 }
+  validates :what_to_bring, length: { maximum: 2_000 }
   validates :starts_at, presence: true
   validates :ends_at, presence: true
   validates :registration_deadline, presence: true
@@ -82,6 +87,8 @@ class VolunteerEvent < ApplicationRecord
 
   validate :organization_account_required
   validate :organization_verified_to_publish
+  validate :cancellation_is_final
+  validate :stays_visible_to_registrants
   validate :starts_in_future, if: -> { new_record? || will_save_change_to_starts_at? }
   validate :ends_after_start
   validate :registration_closes_before_start
@@ -135,6 +142,22 @@ class VolunteerEvent < ApplicationRecord
     return if organization.nil? || organization.verified_organization?
 
     errors.add(:status, :organization_not_verified)
+  end
+
+  # Volunteers were already emailed that the event is off, so it stays off.
+  def cancellation_is_final
+    return unless will_save_change_to_status? && status_in_database == "cancelled"
+
+    errors.add(:status, :cancellation_final)
+  end
+
+  # Drafts are hidden from everyone but the owner, so volunteers who signed
+  # up would lose sight of the event.
+  def stays_visible_to_registrants
+    return unless draft? && will_save_change_to_status? && persisted?
+    return unless event_registrations.exists?
+
+    errors.add(:status, :draft_with_registrations)
   end
 
   def starts_in_future

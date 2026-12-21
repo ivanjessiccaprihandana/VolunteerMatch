@@ -1,0 +1,28 @@
+<%# The title is the only link (a clean name for screen readers); its ::after stretches over the row so the whole row is clickable. %>
+<li class="agenda-row">
+  <%= image_tag category_photo_path(event.category), alt: "", loading: "lazy", decoding: "async", class: "agenda-row__thumb" %>
+  <div class="agenda-row__body">
+    <h4 class="agenda-row__title"><%= link_to event.title, event, class: "agenda-row__link" %></h4>
+    <p class="agenda-row__org">
+      <%= event.organization.display_name %>
+      <% if event.organization.verified_organization? %>
+        <span class="agenda-row__verified" title="Organisasi terverifikasi"><%= icon "badge-check" %><span class="visually-hidden">Terverifikasi</span></span>
+      <% end %>
+    </p>
+    <p class="agenda-row__meta">
+      <span><%= icon "clock" %><%= l event.starts_at, format: "%H.%M" %> WIB</span>
+      <span><%= icon "map-pin" %><%= event.location %></span>
+      <span class="tag"><%= event.category %></span>
+    </p>
+  </div>
+  <div class="agenda-row__side">
+    <% if event.registration_deadline.past? %>
+      <%# Places left mean nothing once registration has closed. %>
+      <span class="agenda-row__places agenda-row__places--closed">Pendaftaran ditutup</span>
+    <% else %>
+      <span class="agenda-row__places <%= "agenda-row__places--full" if event.remaining_capacity.zero? %>"><%= places_left(event) %></span>
+      <span class="agenda-row__deadline"><%= registration_deadline_note(event) %></span>
+    <% end %>
+  </div>
+  <%= icon "chevron-right", css: "icon agenda-row__chevron" %>
+</li>

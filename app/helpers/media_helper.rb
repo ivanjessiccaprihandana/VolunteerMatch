@@ -33,6 +33,30 @@ module MediaHelper
     }.fetch(category, "hand-heart")
   end
 
+  # One line on what volunteering in a category usually looks like.
+  def category_blurb(category)
+    {
+      "Lingkungan" => "Bersih sungai dan pantai, menanam pohon, memilah sampah.",
+      "Pendidikan" => "Mengajar anak, mendampingi taman baca, kelas keterampilan.",
+      "Kesehatan" => "Donor darah, posyandu, dan penyuluhan kesehatan warga.",
+      "Sosial" => "Dapur umum, pendampingan lansia, kerja bakti kampung.",
+      "Bencana" => "Posko pengungsian, logistik bantuan, sekolah darurat.",
+      "Hewan" => "Pelepasan tukik, penyelamatan satwa, penampungan hewan."
+    }.fetch(category, "Kegiatan komunitas lain yang butuh tangan tambahan.")
+  end
+
+  # Credits are keyed by category name or by file name (hero, gotong-royong).
+  def credited_photo_path(key)
+    VolunteerEvent::CATEGORIES.include?(key) ? category_photo_path(key) : "photos/#{key}.jpg"
+  end
+
+  def photo_usage(key)
+    {
+      "hero" => "foto utama beranda",
+      "gotong-royong" => "latar ajakan untuk penyelenggara"
+    }.fetch(key, "kategori #{key}")
+  end
+
   def photo_credit(key)
     PHOTO_CREDITS.fetch(key)
   end

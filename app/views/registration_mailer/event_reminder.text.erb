@@ -1,0 +1,18 @@
+Halo <%= @volunteer.name %>,
+
+Pengingat: Anda terdaftar sebagai relawan untuk "<%= @event.title %>".
+
+Waktu  : <%= l @event.starts_at, format: :long %> - <%= l @event.ends_at, format: "%H.%M" %> WIB
+Lokasi : <%= @event.location %>
+<% if @event.meeting_point.present? -%>
+Titik kumpul: <%= @event.meeting_point %>
+<% end -%>
+<% if @event.what_to_bring.present? -%>
+
+Yang perlu dibawa:
+<%= @event.what_to_bring %>
+<% end -%>
+
+Jika berhalangan hadir, mohon batalkan pendaftaran agar tempat Anda bisa diisi relawan lain.
+
+Lihat kegiatan: <%= @event_url %>
