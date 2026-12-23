@@ -23,13 +23,15 @@ lewat email di setiap langkah.
 | Peran | Yang bisa dilakukan |
 |---|---|
 | Pengunjung | Mencari kegiatan dari beranda, menjelajah per bidang, melihat agenda dua minggu ke depan, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
-| Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, menghapus akun |
-| Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, menerima atau menolak pendaftar, membatalkan kegiatan (relawan diberi tahu otomatis) |
+| Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, melihat kegiatan yang dihadiri dan jam kontribusi, menghapus akun |
+| Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, mengisi titik kumpul dan barang yang perlu dibawa, menerima atau menolak pendaftar, mengubah jadwal atau membatalkan kegiatan (relawan diberi tahu otomatis), menandai relawan yang hadir |
 | Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi |
 
 **Email otomatis:** konfirmasi akun, reset password, pendaftar baru (ke
 organisasi), diterima atau ditolak (ke relawan), relawan membatalkan (ke
-organisasi), dan kegiatan dibatalkan (ke relawan).
+organisasi), jadwal atau lokasi berubah (ke relawan), kegiatan dibatalkan (ke
+relawan), dan pengingat dalam 24 jam sebelum kegiatan (ke relawan yang
+diterima).
 
 ### Aturan bisnis
 
@@ -46,8 +48,15 @@ organisasi), dan kegiatan dibatalkan (ke relawan).
   relawan yang sudah diterima.
 - Satu relawan hanya punya satu pendaftaran aktif per kegiatan. Setelah
   membatalkan, relawan boleh mendaftar lagi.
-- Pendaftaran tidak bisa dibatalkan setelah kegiatan dimulai.
-- Kegiatan yang sudah punya pendaftar tidak bisa dihapus, hanya dibatalkan.
+- Pendaftaran tidak bisa dibatalkan, diterima, atau ditolak setelah kegiatan
+  dimulai.
+- Kehadiran hanya bisa ditandai untuk relawan yang diterima, setelah kegiatan
+  dimulai. Jam kontribusi dihitung dari durasi kegiatan.
+- Kegiatan yang sudah punya pendaftar tidak bisa dihapus atau dikembalikan ke
+  draf, hanya ditutup atau dibatalkan. Pembatalan bersifat final.
+- Organisasi yang mengganti nama harus diverifikasi ulang oleh admin.
+- Akun tidak bisa dihapus selama masih terikat kegiatan mendatang: relawan
+  dengan pendaftaran aktif, atau organisasi dengan relawan aktif.
 - Email dan telepon relawan baru terlihat oleh organisasi setelah pendaftaran
   **diterima**.
 
@@ -212,13 +221,14 @@ secara berkala.
 app/controllers/
   admin/organizations_controller.rb  verifikasi organisasi
   volunteer_events_controller.rb     CRUD kegiatan, pencarian, pagination
-  event_registrations_controller.rb  daftar, terima, tolak, batal
+  event_registrations_controller.rb  daftar, terima, tolak, batal, hadir
   sessions / users / password_resets / email_confirmations / accounts
 app/models/
   user.rb                 akun, role, token email dan password
   volunteer_event.rb      aturan kegiatan, notifikasi pembatalan
   event_registration.rb   aturan pendaftaran, lock kapasitas, notifikasi
 app/mailers/              UserMailer, RegistrationMailer
+app/jobs/event_reminder_job.rb  pengingat kegiatan, berjalan setiap jam
 app/helpers/media_helper.rb  ikon, foto kategori, dan kredit foto
 config/locales/id.yml     label dan pesan validasi Bahasa Indonesia
 config/photo_credits.yml  fotografer dan lisensi setiap foto

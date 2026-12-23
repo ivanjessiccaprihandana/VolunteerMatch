@@ -80,7 +80,7 @@
       <small>Organisasi Anda belum diverifikasi, jadi kegiatan hanya bisa disimpan sebagai draf.</small>
     <% end %>
     <% if event.persisted? && !event.cancelled? && event.event_registrations.active.exists? %>
-      <small>Mengubah status menjadi <strong>Dibatalkan</strong> akan mengirim email pemberitahuan ke semua relawan yang terdaftar.</small>
+      <small>Mengubah waktu, lokasi, atau titik kumpul, atau mengubah status menjadi <strong>Dibatalkan</strong>, akan mengirim email pemberitahuan ke semua relawan yang terdaftar.</small>
     <% end %>
   </div>
 
