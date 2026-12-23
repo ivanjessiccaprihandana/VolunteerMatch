@@ -15,7 +15,9 @@ class VolunteerEvent < ApplicationRecord
     cancelled: 3
   }
 
-  normalizes :title, :location, :meeting_point, with: ->(value) { value.to_s.squish }
+  normalizes :title, :location, with: ->(value) { value.to_s.squish }
+  # Blank becomes nil, so saving the form untouched is not seen as a change.
+  normalizes :meeting_point, with: ->(value) { value.to_s.squish.presence }
 
   # A new date needs a new reminder.
   before_save -> { self.reminder_sent_at = nil }, if: :will_save_change_to_starts_at?
@@ -96,6 +98,7 @@ class VolunteerEvent < ApplicationRecord
 
   after_update_commit :notify_volunteers_of_cancellation,
                       if: -> { saved_change_to_status?(to: "cancelled") }
+  after_update_commit :notify_volunteers_of_change, if: :time_or_place_changed?
 
   def registration_open?
     published? &&
@@ -187,8 +190,24 @@ class VolunteerEvent < ApplicationRecord
   end
 
   def notify_volunteers_of_cancellation
-    event_registrations.active.includes(:volunteer).find_each do |registration|
-      RegistrationMailer.with(registration: registration).event_cancelled.deliver_later
+    email_active_volunteers(:event_cancelled)
+  end
+
+  # Cancelled events have their own email; finished ones need none.
+  def time_or_place_changed?
+    return false if cancelled? || started?
+
+    saved_change_to_starts_at? || saved_change_to_ends_at? ||
+      saved_change_to_location? || saved_change_to_meeting_point?
+  end
+
+  def notify_volunteers_of_change
+    email_active_volunteers(:event_changed)
+  end
+
+  def email_active_volunteers(email)
+    event_registrations.active.find_each do |registration|
+      RegistrationMailer.with(registration: registration).public_send(email).deliver_later
     end
   end
 end

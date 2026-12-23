@@ -1,0 +1,10 @@
+<p>Halo <%= @volunteer.name %>,</p>
+<p>Penyelenggara mengubah jadwal atau lokasi kegiatan <strong><%= @event.title %></strong> yang Anda ikuti.</p>
+<p>
+  <strong>Mulai:</strong> <%= l @event.starts_at, format: :long %> WIB<br>
+  <strong>Selesai:</strong> <%= l @event.ends_at, format: :long %> WIB<br>
+  <strong>Lokasi:</strong> <%= @event.location %>
+  <% if @event.meeting_point.present? %><br><strong>Titik kumpul:</strong> <%= @event.meeting_point %><% end %>
+</p>
+<p>Jika Anda tidak bisa hadir, mohon batalkan pendaftaran lewat halaman kegiatan.</p>
+<p><a href="<%= @event_url %>" style="display:inline-block;background:#13795b;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">Lihat kegiatan</a></p>
