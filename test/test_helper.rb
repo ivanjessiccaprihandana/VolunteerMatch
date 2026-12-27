@@ -30,7 +30,7 @@ module TestDataHelpers
     {
       title: "Penanaman Pohon",
       description: "Menanam pohon bersama warga sekitar.",
-      category: "Lingkungan",
+      category: "Hutan",
       location: "Bandung",
       starts_at: starts_at,
       ends_at: starts_at + 3.hours,

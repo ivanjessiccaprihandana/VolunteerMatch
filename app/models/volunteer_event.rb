@@ -1,5 +1,7 @@
 class VolunteerEvent < ApplicationRecord
-  CATEGORIES = %w[Lingkungan Pendidikan Kesehatan Sosial Bencana Hewan Lainnya].freeze
+  # The environmental issues an organization can pick. Older events keep the
+  # category they were saved with (Lingkungan, Pendidikan and so on).
+  ISSUES = [ "Gunung", "Pantai dan laut", "Hutan", "Satwa", "Sampah" ].freeze
   PER_PAGE = 12
 
   belongs_to :organization, class_name: "User", inverse_of: :volunteer_events
@@ -72,7 +74,8 @@ class VolunteerEvent < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: 150 }
   validates :description, presence: true, length: { maximum: 10_000 }
-  validates :category, presence: true, inclusion: { in: CATEGORIES }
+  validates :category, presence: true
+  validates :category, inclusion: { in: ISSUES }, if: :will_save_change_to_category?
   validates :location, presence: true, length: { maximum: 255 }
   validates :meeting_point, length: { maximum: 255 }
   validates :what_to_bring, length: { maximum: 2_000 }
@@ -99,6 +102,12 @@ class VolunteerEvent < ApplicationRecord
   after_update_commit :notify_volunteers_of_cancellation,
                       if: -> { saved_change_to_status?(to: "cancelled") }
   after_update_commit :notify_volunteers_of_change, if: :time_or_place_changed?
+
+  # The five issues, plus the older category this event was saved with, so
+  # editing it does not force a new choice.
+  def category_choices
+    ISSUES | [ category_in_database ].compact
+  end
 
   def registration_open?
     published? &&

@@ -9,17 +9,25 @@ class MediaHelperTest < ActionView::TestCase
     assert_match(/<rect[^>]*width="18"/, svg)
   end
 
-  test "every category has a photo and an icon that exist" do
-    VolunteerEvent::CATEGORIES.each do |category|
-      assert Rails.root.join("app/assets/images", category_photo_path(category)).exist?, "missing photo for #{category}"
-      assert MediaHelper::ICON_DIR.join("#{category_icon(category)}.svg").exist?, "missing icon for #{category}"
+  test "every issue has its own photo, small photo, headline and blurb" do
+    VolunteerEvent::ISSUES.each do |issue|
+      assert_photo category_photo_path(issue)
+      assert_photo category_photo_path(issue, small: true)
+      assert issue_headline(issue).present?
+      assert issue_blurb(issue).present?
     end
+
+    assert_equal VolunteerEvent::ISSUES.size, VolunteerEvent::ISSUES.map { |issue| category_photo_path(issue) }.uniq.size
   end
 
-  test "every credited photo file exists" do
-    MediaHelper::PHOTO_CREDITS.each_key do |key|
-      assert Rails.root.join("app/assets/images", credited_photo_path(key)).exist?, "missing photo for #{key}"
-    end
+  test "events with an older category fall back to the Bromo landscape" do
+    assert_equal "photos/bromo.jpg", category_photo_path("Pendidikan")
+    assert_photo "photos/bromo.jpg"
+    assert_photo "photos/bromo-kecil.jpg"
+  end
+
+  test "every photo in use is credited" do
+    assert_equal [ *VolunteerEvent::ISSUES, "bromo" ].sort, MediaHelper::PHOTO_CREDITS.keys.sort
   end
 
   test "every photo has a credit with author, license and source" do
@@ -28,5 +36,11 @@ class MediaHelperTest < ActionView::TestCase
         assert credit[field].present?, "#{key} is missing #{field}"
       end
     end
+  end
+
+  private
+
+  def assert_photo(path)
+    assert Rails.root.join("app/assets/images", path).exist?, "missing #{path}"
   end
 end

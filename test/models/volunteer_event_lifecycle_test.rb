@@ -16,6 +16,23 @@ class VolunteerEventLifecycleTest < ActiveSupport::TestCase
     assert draft.errors.of_kind?(:status, :organization_not_verified)
   end
 
+  test "new events can only use the five issues" do
+    event = @organization.volunteer_events.build(default_event_attributes(category: "Pendidikan"))
+
+    assert_not event.valid?
+    assert event.errors.of_kind?(:category, :inclusion)
+  end
+
+  test "an event with an older category stays editable" do
+    event = @organization.volunteer_events.create!(default_event_attributes)
+    event.update_column(:category, "Pendidikan")
+
+    assert event.reload.update(title: "Judul baru")
+    assert_includes event.category_choices, "Pendidikan"
+    assert event.update(category: "Satwa")
+    assert_not event.update(category: "Pendidikan")
+  end
+
   test "category must come from the fixed list" do
     event = @organization.volunteer_events.build(default_event_attributes(category: "lingkungan "))
 

@@ -16,48 +16,50 @@ module MediaHelper
     svg.sub("<svg", %(<svg class="#{css}" aria-hidden="true" focusable="false")).html_safe
   end
 
-  # Photo shown for a category until organizations can upload their own.
-  def category_photo_path(category)
-    key = PHOTO_CREDITS.key?(category) ? category : "Lainnya"
-    "photos/#{key.downcase}.jpg"
+  # Photo shown for an event's issue until organizations can upload their own.
+  # Events from before the five issues get the neutral Bromo landscape.
+  def category_photo_path(category, small: false)
+    name = VolunteerEvent::ISSUES.include?(category) ? category.parameterize : "bromo"
+    "photos/#{name}#{"-kecil" if small}.jpg"
   end
 
-  def category_icon(category)
+  # Decorative photo in two sizes, so phones never download the large file.
+  # The class lets the stylesheet choose which part stays visible when cropped.
+  def category_photo_tag(category, sizes: "100vw", css: nil, **options)
+    path = category_photo_path(category)
+    small = category_photo_path(category, small: true)
+
+    image_tag path,
+              alt: "",
+              srcset: { small => "800w", path => (path.include?("bromo") ? "1280w" : "1920w") },
+              sizes: sizes,
+              decoding: "async",
+              class: [ css, "photo--#{File.basename(path, ".jpg")}" ],
+              **options
+  end
+
+  # One line on what volunteering for an issue usually looks like.
+  def issue_blurb(issue)
     {
-      "Lingkungan" => "leaf",
-      "Pendidikan" => "book-open",
-      "Kesehatan" => "heart-pulse",
-      "Sosial" => "users",
-      "Bencana" => "life-buoy",
-      "Hewan" => "paw-print"
-    }.fetch(category, "hand-heart")
+      "Gunung" => "Membersihkan jalur pendakian dan merawat sumber air di lereng gunung.",
+      "Pantai dan laut" => "Menanam mangrove, merawat terumbu karang, dan menjaga garis pantai.",
+      "Hutan" => "Menanam kembali lahan bekas terbakar dan mencegah api datang lagi.",
+      "Satwa" => "Melepas tukik, menjaga habitat, dan membantu penyelamatan satwa.",
+      "Sampah" => "Memungut, memilah, dan mengurangi sampah sebelum sampai ke laut."
+    }.fetch(issue)
   end
 
-  # One line on what volunteering in a category usually looks like.
-  def category_blurb(category)
+  def issue_headline(issue)
     {
-      "Lingkungan" => "Bersih sungai dan pantai, menanam pohon, memilah sampah.",
-      "Pendidikan" => "Mengajar anak, mendampingi taman baca, kelas keterampilan.",
-      "Kesehatan" => "Donor darah, posyandu, dan penyuluhan kesehatan warga.",
-      "Sosial" => "Dapur umum, pendampingan lansia, kerja bakti kampung.",
-      "Bencana" => "Posko pengungsian, logistik bantuan, sekolah darurat.",
-      "Hewan" => "Pelepasan tukik, penyelamatan satwa, penampungan hewan."
-    }.fetch(category, "Kegiatan komunitas lain yang butuh tangan tambahan.")
-  end
-
-  # Credits are keyed by category name or by file name (hero, gotong-royong).
-  def credited_photo_path(key)
-    VolunteerEvent::CATEGORIES.include?(key) ? category_photo_path(key) : "photos/#{key}.jpg"
+      "Gunung" => "Naik bawa bekal, turun bawa sampah",
+      "Pantai dan laut" => "Satu bibit mangrove menjaga garis pantai",
+      "Hutan" => "Apinya padam, hutannya belum pulih",
+      "Satwa" => "Langkah pertama tukik menuju laut",
+      "Sampah" => "Segenggam plastik yang batal hanyut ke laut"
+    }.fetch(issue)
   end
 
   def photo_usage(key)
-    {
-      "hero" => "foto utama beranda",
-      "gotong-royong" => "latar ajakan untuk penyelenggara"
-    }.fetch(key, "kategori #{key}")
-  end
-
-  def photo_credit(key)
-    PHOTO_CREDITS.fetch(key)
+    key == "bromo" ? "video dan foto alam" : "isu #{key}"
   end
 end

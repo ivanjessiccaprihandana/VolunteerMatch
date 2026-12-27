@@ -22,7 +22,7 @@ lewat email di setiap langkah.
 
 | Peran | Yang bisa dilakukan |
 |---|---|
-| Pengunjung | Mencari kegiatan dari beranda, menjelajah per bidang, melihat agenda dua minggu ke depan, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
+| Pengunjung | Menjelajah lima isu lingkungan dari beranda, melihat kegiatan terdekat, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
 | Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, melihat kegiatan yang dihadiri dan jam kontribusi, menghapus akun |
 | Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, mengisi titik kumpul dan barang yang perlu dibawa, menerima atau menolak pendaftar, mengubah jadwal atau membatalkan kegiatan (relawan diberi tahu otomatis), menandai relawan yang hadir |
 | Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi |
@@ -37,8 +37,9 @@ diterima).
 
 - Password 8 sampai 72 karakter. Email dinormalisasi ke huruf kecil dan harus unik.
 - Login hanya bisa dilakukan setelah email dikonfirmasi.
-- Kategori kegiatan berasal dari daftar tetap: Lingkungan, Pendidikan,
-  Kesehatan, Sosial, Bencana, Hewan, Lainnya.
+- Kegiatan baru memilih satu dari lima isu: Gunung, Pantai dan laut, Hutan,
+  Satwa, atau Sampah. Kegiatan lama tetap menyimpan kategori lamanya, tetap
+  tampil di "Semua", dan bisa dipindahkan ke isu baru lewat tombol Edit.
 - Kegiatan baru harus dimulai di masa mendatang. Waktu selesai harus setelah
   waktu mulai, dan batas pendaftaran harus sebelum waktu mulai.
 - Semua waktu dimasukkan dan ditampilkan dalam **WIB (Asia/Jakarta)** dan
@@ -229,25 +230,27 @@ app/models/
   event_registration.rb   aturan pendaftaran, lock kapasitas, notifikasi
 app/mailers/              UserMailer, RegistrationMailer
 app/jobs/event_reminder_job.rb  pengingat kegiatan, berjalan setiap jam
-app/helpers/media_helper.rb  ikon, foto kategori, dan kredit foto
+app/helpers/media_helper.rb  ikon, foto isu, dan kredit foto
 config/locales/id.yml     label dan pesan validasi Bahasa Indonesia
 config/photo_credits.yml  fotografer dan lisensi setiap foto
 lib/tasks/admin.rake      bin/rails admin:create
 public/404.html, 500.html halaman error statis berbahasa Indonesia
 ```
 
-## Foto, ikon, dan huruf
+## Foto, video, ikon, dan huruf
 
-Foto kegiatan berasal dari Wikimedia Commons (CC BY-SA 4.0 dan domain publik).
-Nama fotografer dan lisensinya tercantum di halaman `/kredit-foto`, yang dibuat
-dari [config/photo_credits.yml](config/photo_credits.yml). Saat menambah foto,
-tambahkan juga kreditnya di file itu. Ikon dari [Lucide](https://lucide.dev)
-(ISC) dan huruf Montserrat (SIL OFL) disimpan langsung di repositori.
+Foto dan video berasal dari Wikimedia Commons (CC BY dan CC BY-SA). Nama pembuat
+dan lisensinya tercantum di halaman `/kredit-foto`, yang dibuat dari
+[config/photo_credits.yml](config/photo_credits.yml). Setiap foto punya dua
+ukuran: `nama.jpg` (1920 piksel) dan `nama-kecil.jpg` (800 piksel, untuk HP dan
+kartu). Saat menambah foto, tambahkan juga kreditnya di file itu. Ikon dari
+[Lucide](https://lucide.dev) (ISC), serta huruf Marcellus dan Montserrat
+(SIL OFL), disimpan langsung di repositori.
 
 ## Keterbatasan yang diketahui
 
 - Kegiatan belum bisa punya foto sendiri. Setiap kartu memakai foto sesuai
-  kategorinya sampai fitur unggah foto oleh organisasi dibuat.
+  isunya sampai fitur unggah foto oleh organisasi dibuat.
 - Rate limit disimpan di file cache lokal, sehingga hanya berlaku per server.
   Jika menjalankan lebih dari satu server, gunakan Redis atau Solid Cache.
 - Belum ada fitur moderasi kegiatan atau laporan penyalahgunaan dari pengguna.

@@ -1,0 +1,56 @@
+<% if @next_registration %>
+  <% event = @next_registration.volunteer_event %>
+  <section class="next-up" aria-labelledby="next-up-title">
+    <div class="next-up__photo leaf"><%= category_photo_tag event.category, sizes: "(max-width: 620px) 60vw, 30vw" %></div>
+    <div>
+      <p>Kegiatan Anda berikutnya</p>
+      <h2 id="next-up-title"><%= event.title %></h2>
+      <p>
+        <%= l event.starts_at, format: "%A, %-d %B %Y pukul %H.%M" %> WIB di <%= event.location %>.
+        <% if event.meeting_point.present? %>Titik kumpul: <%= event.meeting_point %>.<% end %>
+      </p>
+      <p><%= status_badge(@next_registration) %></p>
+      <%= link_to "Lihat kegiatan", event, class: "button" %>
+    </div>
+  </section>
+<% end %>
+
+<dl class="totals">
+  <div><dt>Kegiatan dihadiri</dt><dd><%= @attended_count %></dd></div>
+  <div><dt>Jam kontribusi</dt><dd><%= format_hours(@contribution_hours) %></dd></div>
+</dl>
+<% if @attended_count.zero? %>
+  <p class="text-muted">Jejak aksi Anda tercatat setelah penyelenggara menandai Anda hadir.</p>
+<% end %>
+
+<section>
+  <h2>Riwayat pendaftaran</h2>
+
+  <% if @event_registrations.any? %>
+    <ul class="list-clean">
+      <% @event_registrations.each do |registration| %>
+        <li class="list-item">
+          <div>
+            <%= link_to registration.volunteer_event.title, registration.volunteer_event %>
+            <div class="text-muted"><%= l registration.volunteer_event.starts_at, format: :long %></div>
+          </div>
+          <span class="actions">
+            <% if registration.attended? %>
+              <span class="badge">✓ Hadir</span>
+            <% end %>
+            <% if registration.volunteer_event.cancelled? %>
+              <span class="badge badge--cancelled">Kegiatan dibatalkan</span>
+            <% end %>
+            <%= status_badge(registration) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="empty-state">
+      <h3>Belum ada pendaftaran</h3>
+      <p>Pilih isu yang Anda pedulikan, lalu daftar ke kegiatannya.</p>
+      <%= link_to "Cari kegiatan", volunteer_events_path, class: "button" %>
+    </div>
+  <% end %>
+</section>

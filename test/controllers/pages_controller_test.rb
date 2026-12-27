@@ -11,84 +11,74 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", volunteer_event_path(event), text: "Bersih Pantai"
   end
 
-  test "home opens with a credited photo and a search that leads to the event list" do
+  test "home opens with one photo, a silent video and the five issues" do
     get root_url
 
-    assert_select ".hero-photo img.hero-photo__image[alt='']"
-    assert_select ".hero-photo__credit a[href=?]", photo_credits_path, text: /ERWINSALEH/
-    assert_select "form.hero-search[action=?][method=get]", volunteer_events_path do
-      assert_select "input[name=query]"
-      assert_select "input[name=location]"
+    assert_select ".hero img.hero__photo[alt=''][srcset]", 1
+    assert_select "video[muted][loop][preload=none][poster]", 1
+    assert_select ".scenes .scene", 5
+    VolunteerEvent::ISSUES.each do |issue|
+      assert_select ".scene a[href=?]", volunteer_events_path(category: issue)
     end
   end
 
-  test "event cards show the category photo, date, place and open places" do
+  test "home narrows events to one issue" do
     organization = create_user(role: :organization)
-    organization.volunteer_events.create!(default_event_attributes(title: "Bersih Pantai", capacity: 10))
+    organization.volunteer_events.create!(default_event_attributes(title: "Tanam Pohon", category: "Hutan"))
+    organization.volunteer_events.create!(default_event_attributes(title: "Lepas Tukik", category: "Satwa"))
+
+    get root_url(category: "Satwa")
+
+    assert_select "turbo-frame#home-events .event-card__title", 1
+    assert_select ".event-card__title", "Lepas Tukik"
+    assert_select ".chip[aria-current=true]", "Satwa"
+  end
+
+  test "home shows every event when the issue is unknown" do
+    organization = create_user(role: :organization)
+    organization.volunteer_events.create!(default_event_attributes)
+
+    get root_url(category: "ngawur")
+
+    assert_response :success
+    assert_select ".event-card", 1
+    assert_select ".chip[aria-current=true]", "Semua isu"
+  end
+
+  test "home without events says so and shows no zero counts" do
+    get root_url
+
+    assert_select ".announcement", 0
+    assert_select ".trace__total", 0
+    assert_select ".event-card", 0
+    assert_select ".empty-state h3", /Belum ada kegiatan\s+saat ini/
+
+    get root_url(category: "Gunung")
+    assert_select ".empty-state h3", "Belum ada kegiatan gunung saat ini"
+  end
+
+  test "event cards show the issue photo, date, place and open places" do
+    organization = create_user(role: :organization)
+    event = organization.volunteer_events.create!(default_event_attributes(title: "Bersih Pantai", capacity: 10))
 
     get volunteer_events_url
 
     assert_select ".event-card", 1 do
-      assert_select ".event-card__media img[src*=?]", "photos/lingkungan"
-      assert_select ".event-card__category", text: "Lingkungan"
-      assert_select ".event-card__meta li", 2
-      assert_select ".slot-meter__text", "10 dari 10 tempat masih tersedia"
+      assert_select ".leaf img[src*=?]", "photos/hutan"
+      assert_select "time[datetime=?] .event-card__day", event.starts_at.to_date.iso8601, event.starts_at.day.to_s
+      assert_select ".event-card__places strong", "10 tempat tersisa"
     end
   end
 
-  test "home agenda groups the next two weeks by date with quick filters" do
-    organization = create_user(role: :organization)
-    soon = 3.days.from_now.change(hour: 8)
-    later = 9.days.from_now.change(hour: 8)
-    organization.volunteer_events.create!(
-      default_event_attributes(title: "Kelas Membaca", starts_at: soon, ends_at: soon + 2.hours,
-                               registration_deadline: soon - 1.day, capacity: 12)
-    )
-    organization.volunteer_events.create!(
-      default_event_attributes(title: "Tanam Pohon", starts_at: later, ends_at: later + 2.hours,
-                               registration_deadline: later - 1.day)
-    )
-    organization.volunteer_events.create!(default_event_attributes(title: "Terlalu Jauh",
-                                                                   starts_at: 30.days.from_now,
-                                                                   ends_at: 30.days.from_now + 2.hours,
-                                                                   registration_deadline: 28.days.from_now))
-
-    get root_url
-
-    assert_select ".agenda-filters[hidden] .agenda-filter", 4
-    assert_select ".agenda-filter[aria-pressed=true]", text: /Semua\s+2/
-    assert_select ".agenda-group", 2
-    assert_select ".agenda-group[data-date=?]", soon.to_date.iso8601 do
-      assert_select ".agenda-group__day", soon.day.to_s
-      assert_select ".agenda-row" do
-        assert_select ".agenda-row__link[href=?]", volunteer_event_path(VolunteerEvent.find_by!(title: "Kelas Membaca")), text: "Kelas Membaca"
-        assert_select ".agenda-row__places", "12 tempat tersisa"
-      end
-    end
-    assert_select ".agenda-row__title", text: "Terlalu Jauh", count: 0
-  end
-
-  test "a closed event in the agenda says so instead of showing places left" do
+  test "a closed event says so instead of showing places left" do
     organization = create_user(role: :organization)
     event = organization.volunteer_events.create!(default_event_attributes(capacity: 25))
     event.update_column(:registration_deadline, 1.hour.ago)
 
     get root_url
 
-    assert_select ".agenda-row__places--closed", "Pendaftaran ditutup"
-    assert_select ".agenda-row__places", text: /tempat tersisa/, count: 0
-  end
-
-  test "home shows every category tile with its event count" do
-    organization = create_user(role: :organization)
-    2.times { organization.volunteer_events.create!(default_event_attributes(category: "Lingkungan")) }
-    organization.volunteer_events.create!(default_event_attributes(category: "Kesehatan"))
-
-    get root_url
-
-    assert_select ".category-tile", VolunteerEvent::CATEGORIES.size
-    assert_select ".category-tile[href=?]", volunteer_events_path(category: "Lingkungan"), text: /2 kegiatan/
-    assert_select ".category-tile[href=?]", volunteer_events_path(category: "Pendidikan"), text: /Belum ada kegiatan/
+    assert_select ".event-card__places", /Pendaftaran sudah ditutup/
+    assert_select ".event-card__places", text: /tempat tersisa/, count: 0
   end
 
   test "photo credits page names every photographer and license" do
@@ -135,8 +125,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     get root_url
 
-    assert_select ".hero-photo p", text: /2 kegiatan sedang membuka pendaftaran dari\s+1 organisasi terverifikasi/
-    assert_select ".steps", 0
+    assert_select ".announcement", text: /2 aksi lingkungan sedang mencari relawan/
   end
 
   test "privacy and terms pages render" do

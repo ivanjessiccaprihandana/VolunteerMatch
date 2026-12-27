@@ -1,22 +1,19 @@
 class PagesController < ApplicationController
-  AGENDA_DAYS = 14
+  HOME_EVENTS = 6
 
   def home
     upcoming = VolunteerEvent.upcoming
-    with_details = ->(scope) { scope.with_accepted_count.includes(organization: :organization_profile) }
 
-    @upcoming_events = with_details.call(upcoming).limit(6)
+    # An unknown issue in the address falls back to every event.
+    @issue = params[:category].presence_in(VolunteerEvent::ISSUES)
+    @events = upcoming.in_category(@issue)
+                      .with_accepted_count
+                      .includes(organization: :organization_profile)
+                      .limit(HOME_EVENTS)
 
-    @agenda_days = (Date.current...(Date.current + AGENDA_DAYS)).to_a
-    @agenda_events = with_details.call(upcoming)
-                                 .where(starts_at: ...(Date.current + AGENDA_DAYS).beginning_of_day)
-                                 .limit(60)
-                                 .group_by { |event| event.starts_at.to_date }
-
-    @category_counts = upcoming.reorder(nil).group(:category).count
-    # Only events still taking registrations, so the hero never overstates.
+    @issue_counts = upcoming.reorder(nil).group(:category).count
+    # Only events still taking registrations, so the page never overstates.
     @open_event_count = upcoming.where("registration_deadline > ?", Time.current).count
-    @verified_organization_count = OrganizationProfile.verified.count
 
     attended = EventRegistration.attended
     @attended_volunteer_count = attended.distinct.count(:volunteer_id)

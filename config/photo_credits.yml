@@ -1,57 +1,38 @@
-# Photos in app/assets/images/photos, all from Wikimedia Commons.
-# Creative Commons licenses require crediting the author, linking the license,
-# and saying what was changed. Every photo here was only resized.
-hero:
-  title: Kerja bakti membersihkan sungai
-  author: ERWINSALEH
+# Photographer and license of every photo and video on the site, shown on
+# /kredit-foto. Keyed by issue name (VolunteerEvent::ISSUES) or by file name.
+Gunung:
+  title: Pendaki Gunung
+  author: Rokorous
+  license: CC BY 4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Pendaki_Gunung.jpg
+Pantai dan laut:
+  title: Mangrove forest reforestation
+  author: Irwandi wancaleu
   license: CC BY-SA 4.0
   license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Kerja_bakti_membersihkan_sungai.jpg
-Lingkungan:
-  title: Mengajarkan untuk Menanam Pohon
-  author: Saipullah
+  source_url: https://commons.wikimedia.org/wiki/File:Mangrove_forest_reforestation.jpg
+Hutan:
+  title: Marking the Fire
+  author: DenY Krisbiyantoro
   license: CC BY-SA 4.0
   license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Mengajarkan_untuk_Menanam_Pohon.jpg
-Pendidikan:
-  title: Belajar Di Luar Kelas
-  author: Fahmi Widayat
+  source_url: https://commons.wikimedia.org/wiki/File:Marking_the_Fire.jpg
+Sampah:
+  title: Earth day cleanup reusable cotton bags
+  author: Ocean Blue Project
   license: CC BY-SA 4.0
   license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Belajar_Di_Luar_Kelas.jpg
-Kesehatan:
-  title: Menjaga kesehatan dengan Donor darah di masa pandemi
-  author: Bisajunisa
-  license: CC BY-SA 4.0
-  license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Menjaga_kesehatan_dengan_Donor_darah_di_masa_pandemi.jpg
-Sosial:
-  title: Aktivitas Kerja Bakti Warga 4
-  author: Fajrul Fala
-  license: CC BY-SA 4.0
-  license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Aktivitas_Kerja_Bakti_Warga_4.jpg
-Bencana:
-  title: Semangat Mencerdaskan Anak Bangsa
-  author: Kang maman99
-  license: CC BY-SA 4.0
-  license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Semangat_Mencerdaskan_Anak_Bangsa.jpg
-Hewan:
+  source_url: https://commons.wikimedia.org/wiki/File:Earth-day-cleanup-reusable-cotton-bags-ocean-blue-project.jpg
+Satwa:
   title: Melepas tukik
   author: Arie Basuki
   license: CC BY-SA 4.0
   license_url: https://creativecommons.org/licenses/by-sa/4.0/
   source_url: https://commons.wikimedia.org/wiki/File:Melepas_tukik.jpg
-Lainnya:
-  title: Aktivitas Kerja Bakti Warga 3
-  author: Fajrul Fala
-  license: CC BY-SA 4.0
-  license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Aktivitas_Kerja_Bakti_Warga_3.jpg
-gotong-royong:
-  title: Gotong Royong Pindah Rumah
-  author: Herusutimbul
-  license: CC BY-SA 4.0
-  license_url: https://creativecommons.org/licenses/by-sa/4.0/
-  source_url: https://commons.wikimedia.org/wiki/File:Gotong_Royong_Pindah_Rumah.jpg
+bromo:
+  title: Mount Bromo HD Timelapse Movie
+  author: Justin Ng
+  license: CC BY 3.0
+  license_url: https://creativecommons.org/licenses/by/3.0/
+  source_url: https://commons.wikimedia.org/wiki/File:Mount_Bromo_HD_Timelapse_Movie_by_Justin_Ng.webm

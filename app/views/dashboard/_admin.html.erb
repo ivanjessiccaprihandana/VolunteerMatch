@@ -1,0 +1,12 @@
+<section class="next-up next-up--plain">
+  <div>
+    <% if @pending_organization_count.positive? %>
+      <h2><%= @pending_organization_count %> organisasi menunggu verifikasi</h2>
+      <p>Mereka belum bisa mempublikasikan kegiatan sebelum Anda memeriksanya.</p>
+    <% else %>
+      <h2>Semua organisasi sudah diperiksa</h2>
+      <p>Organisasi baru akan muncul di sini setelah mendaftar.</p>
+    <% end %>
+    <%= link_to "Buka daftar organisasi", admin_organizations_path, class: "button" %>
+  </div>
+</section>

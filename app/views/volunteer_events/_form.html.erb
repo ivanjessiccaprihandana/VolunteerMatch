@@ -25,10 +25,10 @@
   </div>
 
   <div class="field">
-    <%= form.label :category, "Kategori" %>
+    <%= form.label :category, "Isu" %>
     <%= form.select :category,
-                    VolunteerEvent::CATEGORIES,
-                    { include_blank: "Pilih kategori" },
+                    event.category_choices,
+                    { include_blank: "Pilih isu" },
                     required: true %>
   </div>
 

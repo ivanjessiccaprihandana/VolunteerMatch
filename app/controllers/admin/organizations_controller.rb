@@ -14,7 +14,7 @@ module Admin
 
       @organizations =
         case @filter
-        when "pending" then organizations.where(organization_profiles: { verified: [ false, nil ] })
+        when "pending" then organizations.merge(User.awaiting_verification)
         when "verified" then organizations.where(organization_profiles: { verified: true })
         else organizations
         end

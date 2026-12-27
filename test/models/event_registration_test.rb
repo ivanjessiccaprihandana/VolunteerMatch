@@ -85,7 +85,7 @@ class EventRegistrationTest < ActiveSupport::TestCase
     {
       title: "Donasi Buku",
       description: "Mengumpulkan buku untuk taman baca.",
-      category: "Pendidikan",
+      category: "Gunung",
       location: "Jakarta",
       starts_at: 10.days.from_now,
       ends_at: 10.days.from_now + 3.hours,

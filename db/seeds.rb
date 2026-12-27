@@ -48,10 +48,11 @@ volunteer.volunteer_profile || volunteer.create_volunteer_profile!(
 )
 
 events = [
-  { title: "Bersih Sungai Cikapundung", category: "Lingkungan", location: "Bandung", days: 10, capacity: 25 },
-  { title: "Tanam 1000 Pohon", category: "Lingkungan", location: "Lembang", days: 17, capacity: 60 },
-  { title: "Kelas Membaca Anak", category: "Pendidikan", location: "Bandung", days: 7, capacity: 8 },
-  { title: "Donor Darah Bersama", category: "Kesehatan", location: "Cimahi", days: 21, capacity: 40 }
+  { title: "Bersih Jalur Pendakian", category: "Gunung", location: "Banyuwangi", days: 10, capacity: 25 },
+  { title: "Pulihkan Hutan Bekas Terbakar", category: "Hutan", location: "Palangka Raya", days: 17, capacity: 60 },
+  { title: "Tanam Mangrove Pesisir", category: "Pantai dan laut", location: "Bekasi", days: 7, capacity: 8 },
+  { title: "Pelepasan Tukik", category: "Satwa", location: "Sukabumi", days: 21, capacity: 40 },
+  { title: "Pungut Plastik di Pantai", category: "Sampah", location: "Jakarta Utara", days: 14, capacity: 30 }
 ]
 
 events.each do |attrs|
@@ -70,7 +71,7 @@ end
 
 first_event = verified_org.volunteer_events.order(:starts_at).first
 first_event.event_registrations.find_or_create_by!(volunteer: volunteer) do |registration|
-  registration.motivation = "Saya ingin membantu menjaga lingkungan kota saya."
+  registration.motivation = "Saya ingin membantu merawat pesisir."
 end
 
 puts "Seeded. Log in with any of these (password: #{PASSWORD}):"
