@@ -21,7 +21,7 @@ gem "solid_queue", "~> 1.2"
 gem "bcrypt", "~> 3.1.7"
 
 # Indonesian translations for validation messages, dates, and numbers
-gem "rails-i18n", "~> 8.0"
+gem "rails-i18n", "~> 8.1"
 
 # Error monitoring. Only active when SENTRY_DSN is set.
 gem "sentry-ruby"
