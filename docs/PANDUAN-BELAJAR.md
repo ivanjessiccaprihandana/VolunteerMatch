@@ -39,7 +39,7 @@ instalasi Windows, dan catatan workflow Git/GitHub proyek.
 - Melihat kegiatan yang telah dipublikasikan.
 - Membuka detail kegiatan tanpa login.
 - Mencari berdasarkan judul atau deskripsi.
-- Memfilter berdasarkan kategori, lokasi, dan tanggal.
+- Memfilter berdasarkan isu, lokasi, dan tanggal.
 
 ### Relawan
 
@@ -315,7 +315,7 @@ cancelled: 3
 |---|---|
 | `upcoming` | Published dan mulai setelah sekarang, urut waktu |
 | `matching_text(query)` | Mencari judul/deskripsi memakai PostgreSQL `ILIKE` |
-| `in_category(category)` | Filter kategori exact |
+| `in_category(category)` | Filter isu (atau kategori lama) exact |
 | `in_location(location)` | Filter lokasi case-insensitive |
 | `starting_on(date)` | Filter satu hari penuh |
 | `registration_open?` | Memeriksa published, deadline, start, dan kapasitas |
@@ -392,7 +392,7 @@ mengambil event bersama registration dan mencegah query N+1.
 
 | Action/method | Fungsi |
 |---|---|
-| `index` | Daftar upcoming, search/filter, kategori, dan event milik organisasi |
+| `index` | Daftar upcoming, search/filter, dan isu |
 | `show` | Detail event, form relawan, atau daftar pendaftar pemilik |
 | `new/create` | Membuat event melalui association current organization |
 | `edit/update/destroy` | Mengelola event milik organisasi yang login |

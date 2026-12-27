@@ -1,102 +1,17 @@
 <% content_for :title, "Dashboard" %>
 
 <header class="page-header">
-  <div class="page-header__copy">
-    <p class="eyebrow"><%= role_label(current_user) %> workspace</p>
-    <h1>Dashboard</h1>
-    <p class="lead">Selamat datang, <%= current_user.name %>. Siap membuat dampak hari ini?</p>
-  </div>
-
+  <h1>Halo, <%= current_user.name %></h1>
   <div class="actions">
     <% unless current_user.admin? %>
       <%= link_to "Lihat profil", profile_path, class: "button button--secondary" %>
     <% end %>
-    <% if current_user.admin? %>
-      <%= link_to "Verifikasi organisasi", admin_root_path, class: "button" %>
-    <% elsif current_user.organization? %>
+    <% if current_user.organization? %>
       <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button" %>
-    <% else %>
+    <% elsif current_user.volunteer? %>
       <%= link_to "Cari kegiatan", volunteer_events_path, class: "button" %>
     <% end %>
   </div>
 </header>
 
-<div class="dashboard-grid">
-  <aside class="profile-summary card">
-    <div class="avatar" aria-hidden="true">
-      <%= current_user.name.to_s.first(2).upcase %>
-    </div>
-    <h2><%= current_user.name %></h2>
-    <p class="text-muted"><%= current_user.email %></p>
-    <span class="badge"><%= role_label(current_user) %></span>
-
-    <% if current_user.volunteer? %>
-      <dl class="info-grid info-grid--spaced">
-        <div><dt>Kegiatan dihadiri</dt><dd><%= @attended_count %></dd></div>
-        <div><dt>Jam kontribusi</dt><dd><%= format_hours(@contribution_hours) %></dd></div>
-      </dl>
-      <% if @attended_count.zero? %>
-        <p class="text-muted">Jejak aksi Anda tercatat setelah penyelenggara menandai Anda hadir.</p>
-      <% end %>
-    <% end %>
-  </aside>
-
-  <div>
-    <% if current_user.admin? %>
-      <section class="panel">
-        <p class="eyebrow">Admin</p>
-        <h2>Panel admin</h2>
-        <p class="text-muted">Tinjau dan verifikasi organisasi agar mereka dapat mempublikasikan kegiatan.</p>
-        <%= link_to "Buka daftar organisasi →", admin_organizations_path %>
-      </section>
-    <% elsif current_user.organization? %>
-      <section class="panel">
-        <p class="eyebrow">Pusat organisasi</p>
-        <h2>Kelola kontribusi Anda</h2>
-        <div class="quick-actions">
-          <article class="quick-action card">
-            <h3>Daftar kegiatan</h3>
-            <p>Lihat kegiatan aktif, draft, dan daftar relawan.</p>
-            <%= link_to "Kelola kegiatan →", volunteer_events_path %>
-          </article>
-          <article class="quick-action card">
-            <h3>Kegiatan baru</h3>
-            <p>Publikasikan kesempatan relawan yang baru.</p>
-            <%= link_to "Buat kegiatan →", new_volunteer_event_path %>
-          </article>
-        </div>
-      </section>
-    <% elsif current_user.volunteer? %>
-      <section class="panel">
-        <p class="eyebrow">Aktivitas terbaru</p>
-        <h2>Pendaftaran Saya</h2>
-
-        <% if @event_registrations.any? %>
-          <ul class="list-clean">
-            <% @event_registrations.each do |registration| %>
-              <li class="list-item">
-                <%= link_to registration.volunteer_event.title,
-                            registration.volunteer_event %>
-                <span class="actions">
-                  <% if registration.attended? %>
-                    <span class="badge">✓ Hadir</span>
-                  <% end %>
-                  <% if registration.volunteer_event.cancelled? %>
-                    <span class="badge badge--cancelled">Kegiatan dibatalkan</span>
-                  <% end %>
-                  <%= status_badge(registration) %>
-                </span>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <div class="empty-state">
-            <h3>Belum ada pendaftaran</h3>
-            <p>Temukan kegiatan yang sesuai dengan minat dan waktu Anda.</p>
-            <%= link_to "Jelajahi kegiatan", volunteer_events_path, class: "button" %>
-          </div>
-        <% end %>
-      </section>
-    <% end %>
-  </div>
-</div>
+<%= render current_user.role %>

@@ -71,6 +71,11 @@ class User < ApplicationRecord
   end
 
   # The name people see: the organization's registered name when it has one.
+  def self.awaiting_verification
+    organization.left_joins(:organization_profile)
+                .where(organization_profiles: { verified: [ false, nil ] })
+  end
+
   def display_name
     organization_profile&.organization_name.presence || name
   end

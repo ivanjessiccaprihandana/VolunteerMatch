@@ -12,7 +12,7 @@ class VolunteerJourneyTest < ApplicationSystemTestCase
     start = 14.days.from_now.change(hour: 8, min: 0)
     fill_in "Nama kegiatan", with: "Bersih Pantai Ancol"
     fill_in "Deskripsi", with: "Memungut sampah di sepanjang pantai."
-    select "Lingkungan", from: "Kategori"
+    select "Pantai dan laut", from: "Isu"
     fill_in "Lokasi", with: "Jakarta Utara"
     fill_in "Waktu mulai", with: start.strftime("%Y-%m-%dT%H:%M")
     fill_in "Waktu selesai", with: (start + 4.hours).strftime("%Y-%m-%dT%H:%M")

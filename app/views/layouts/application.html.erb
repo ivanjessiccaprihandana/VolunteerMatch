@@ -2,7 +2,7 @@
 <html lang="id">
   <head>
 <% page_title = content_for?(:title) ? "#{yield(:title)} · VolunteerHub" : "VolunteerHub: kegiatan relawan dari organisasi terverifikasi" %>
-<% page_description = content_for?(:description) ? yield(:description) : "Cari kegiatan relawan dari organisasi yang sudah diverifikasi di Indonesia, lalu daftar langsung dari halaman kegiatannya." %>
+<% page_description = content_for?(:description) ? yield(:description) : "Cari kegiatan relawan lingkungan dari organisasi yang sudah diverifikasi di Indonesia, lalu daftar langsung dari halaman kegiatannya." %>
     <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= page_description %>">
@@ -14,7 +14,7 @@
     <meta property="og:title" content="<%= page_title %>">
     <meta property="og:description" content="<%= page_description %>">
     <meta property="og:url" content="<%= request.base_url + request.path %>">
-    <meta property="og:image" content="<%= image_url(content_for?(:og_image) ? yield(:og_image) : "photos/hero.jpg") %>">
+    <meta property="og:image" content="<%= image_url(content_for?(:og_image) ? yield(:og_image) : "photos/pantai-dan-laut.jpg") %>">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#14508c">
     <link rel="icon" href="<%= image_path("brand/volunteerhub-mark.svg") %>" type="image/svg+xml">
@@ -27,17 +27,15 @@
 
   <body>
     <a class="skip-link" href="#main">Lewati ke konten utama</a>
-    <%# On full-width pages the header floats over the hero photo until scrolling starts. %>
-    <header class="site-header <%= "site-header--overlay" if content_for?(:full_bleed) %>" data-controller="site-header">
+    <%= yield :announcement %>
+    <% unverified_organization = logged_in? && current_user.organization? && !current_user.verified_organization? %>
+    <%# On full-width pages the header floats over the hero photo until scrolling
+        starts, unless a message has to be read above that photo first. %>
+    <% overlay = content_for?(:full_bleed) && flash.empty? && !unverified_organization %>
+    <header class="site-header <%= "site-header--overlay" if overlay %>" data-controller="site-header">
       <nav class="site-nav container" aria-label="Navigasi utama">
         <%= link_to(logged_in? ? dashboard_path : root_path, class: "brand") do %>
           <%= render "shared/logo" %>
-        <% end %>
-
-        <%= form_with url: volunteer_events_path, method: :get, class: "header-search", role: "search" do |form| %>
-          <%= form.label :query, "Pencarian cepat", class: "visually-hidden", for: "header-query" %>
-          <%= form.search_field :query, id: "header-query", placeholder: "Cari kegiatan relawan", value: (params[:query] if controller_name == "volunteer_events") %>
-          <button type="submit" class="header-search__button" aria-label="Cari"><%= icon "search" %></button>
         <% end %>
 
         <div class="nav-links">
@@ -56,6 +54,7 @@
                           method: :delete,
                           class: "nav-link" %>
           <% else %>
+            <%= link_to "Untuk organisasi", root_path(anchor: "organisasi"), class: "nav-link nav-link--wide" %>
             <%= link_to "Masuk", login_path, class: "nav-link" %>
             <%= link_to "Daftar", new_user_path, class: "button" %>
           <% end %>
@@ -73,7 +72,7 @@
         </p>
       <% end %>
 
-      <% if logged_in? && current_user.organization? && !current_user.verified_organization? %>
+      <% if unverified_organization %>
         <p class="notice-banner" role="status">
           Organisasi Anda belum diverifikasi. Anda tetap bisa membuat kegiatan sebagai draf;
           kegiatan dapat dipublikasikan setelah admin memverifikasi
@@ -87,25 +86,25 @@
 
     <footer class="site-footer">
       <div class="site-footer__inner container">
-        <div class="site-footer__about">
-          <p class="site-footer__brand"><%= render "shared/logo" %></p>
-          <p>Menghubungkan relawan dengan kegiatan sosial dari organisasi yang sudah diverifikasi di seluruh Indonesia.</p>
+        <div>
+          <%= render "shared/logo" %>
+          <p>&copy; <%= Time.current.year %> VolunteerHub</p>
         </div>
-        <nav class="site-footer__col" aria-label="Jelajahi">
-          <p class="site-footer__heading">Jelajahi</p>
+        <nav aria-label="Relawan">
+          <h2>Relawan</h2>
           <%= link_to "Cari kegiatan", volunteer_events_path %>
           <%= link_to "Buat akun relawan", new_user_path %>
+        </nav>
+        <nav aria-label="Organisasi">
+          <h2>Organisasi</h2>
           <%= link_to "Daftarkan organisasi", new_user_path(role: "organization") %>
         </nav>
-        <nav class="site-footer__col" aria-label="Informasi">
-          <p class="site-footer__heading">Informasi</p>
-          <%= link_to "Kebijakan Privasi", privacy_path %>
-          <%= link_to "Syarat Penggunaan", terms_path %>
+        <nav aria-label="Informasi">
+          <h2>Informasi</h2>
+          <%= link_to "Kebijakan privasi", privacy_path %>
+          <%= link_to "Syarat penggunaan", terms_path %>
           <%= link_to "Kredit foto", photo_credits_path %>
         </nav>
-      </div>
-      <div class="site-footer__bottom container">
-        <span>&copy; <%= Time.current.year %> VolunteerHub</span>
       </div>
     </footer>
   </body>

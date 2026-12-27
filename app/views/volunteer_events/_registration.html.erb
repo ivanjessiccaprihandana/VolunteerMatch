@@ -1,0 +1,57 @@
+<section class="panel">
+  <h2>Pendaftaran relawan</h2>
+
+  <% if @event_registration&.persisted? %>
+    <div class="application-card">
+      <div class="application-card__header">
+        <strong>Status pendaftaran Anda</strong>
+        <%= status_badge(@event_registration) %>
+      </div>
+      <p><strong>Motivasi:</strong> <%= @event_registration.motivation %></p>
+      <% if @event_registration.attended? %>
+        <p>✓ Anda tercatat hadir. Terima kasih sudah turun langsung!</p>
+      <% end %>
+
+      <% if @event.cancelled? %>
+        <div class="empty-state">
+          <h3>Kegiatan dibatalkan</h3>
+          <p>Penyelenggara telah membatalkan kegiatan ini. Terima kasih atas kesediaan Anda.</p>
+        </div>
+      <% end %>
+
+      <% if @event_registration.cancellable? %>
+        <%= button_to "Batalkan pendaftaran",
+                      cancel_volunteer_event_event_registration_path(
+                        @event,
+                        @event_registration
+                      ),
+                      method: :patch,
+                      class: "button--danger",
+                      form: {
+                        data: {
+                          turbo_confirm: "Yakin ingin membatalkan pendaftaran?"
+                        }
+                      } %>
+      <% end %>
+    </div>
+  <% elsif @event.cancelled? %>
+    <p>Penyelenggara telah membatalkan kegiatan ini.</p>
+  <% elsif !@event.registration_open? %>
+    <p>Pendaftaran ditutup karena kapasitas penuh atau batas pendaftaran telah berakhir.</p>
+    <%= link_to "Cari kegiatan lain", volunteer_events_path, class: "button button--block" %>
+  <% elsif logged_in? %>
+    <%= form_with model: [@event, @event_registration], class: "form-stack" do |form| %>
+      <div class="field">
+        <%= form.label :motivation, "Alasan ingin mengikuti kegiatan" %>
+        <%= form.text_area :motivation,
+                           required: true,
+                           maxlength: 1_000,
+                           placeholder: "Ceritakan motivasi dan kontribusi yang ingin Anda berikan" %>
+      </div>
+      <%= form.submit "Daftar sebagai relawan" %>
+    <% end %>
+  <% else %>
+    <p>Masuk sebagai relawan untuk mengirim pendaftaran.</p>
+    <%= link_to "Masuk untuk mendaftar", login_path, class: "button button--block" %>
+  <% end %>
+</section>

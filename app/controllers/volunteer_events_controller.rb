@@ -5,7 +5,6 @@ class VolunteerEventsController < ApplicationController
   before_action :set_owned_event, only: %i[edit update destroy]
 
   def index
-    @categories = VolunteerEvent::CATEGORIES
     @filter_date = parsed_filter_date
     events = VolunteerEvent.upcoming
                            .matching_text(params[:query])
@@ -17,13 +16,6 @@ class VolunteerEventsController < ApplicationController
     @page = params[:page].to_i.clamp(1, 10_000)
     @total_pages = [ (@total_count / VolunteerEvent::PER_PAGE.to_f).ceil, 1 ].max
     @events = events.with_accepted_count.includes(organization: :organization_profile).page(@page)
-
-    @owned_events =
-      if logged_in? && current_user.organization?
-        current_user.volunteer_events.order(starts_at: :desc).limit(20)
-      else
-        VolunteerEvent.none
-      end
   end
 
   def show

@@ -15,29 +15,6 @@ module VolunteerEventsHelper
     end
   end
 
-  # Quick date filters for the home agenda. Weeks run Monday to Sunday; every
-  # range ends within the agenda's two weeks.
-  def agenda_filters(today = Date.current, days: PagesController::AGENDA_DAYS)
-    week_end = today.end_of_week
-    next_monday = week_end + 1
-
-    [
-      { label: "Semua", from: today, to: today + days - 1 },
-      { label: "Akhir pekan ini", from: [ today, week_end - 1 ].max, to: week_end },
-      { label: "Minggu ini", from: today, to: week_end },
-      { label: "Minggu depan", from: next_monday, to: next_monday + 6 }
-    ]
-  end
-
-  # "Hari ini" / "Besok" next to a date heading, nothing for later days.
-  def relative_day(date)
-    if date == Date.current
-      "Hari ini"
-    elsif date == Date.current + 1
-      "Besok"
-    end
-  end
-
   def places_left(event)
     remaining = event.remaining_capacity
     remaining.zero? ? "Kuota penuh" : "#{remaining} tempat tersisa"

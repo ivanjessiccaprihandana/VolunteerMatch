@@ -2,7 +2,6 @@
 
 <header class="page-header">
   <div class="page-header__copy">
-    <p class="eyebrow">Identitas akun</p>
     <h1>Profil <%= current_user.organization? ? "Organisasi" : "Relawan" %></h1>
     <p class="lead">Lengkapi informasi agar kolaborasi menjadi lebih mudah.</p>
   </div>
@@ -42,7 +41,6 @@
 </section>
 
 <section class="panel panel--danger">
-  <p class="eyebrow">Privasi</p>
   <h2>Hapus akun</h2>
   <p class="text-muted">Hapus akun beserta profil dan riwayat pendaftaran Anda secara permanen.</p>
   <%= link_to "Hapus akun saya", edit_account_path, class: "button button--danger" %>

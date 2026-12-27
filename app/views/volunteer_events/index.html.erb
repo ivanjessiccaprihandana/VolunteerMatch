@@ -1,125 +1,93 @@
-<header class="page-header">
-  <div class="page-header__copy">
-    <h1>Kegiatan Relawan</h1>
-    <p class="lead">
-      Cari kegiatan yang sesuai dengan minat, lokasi, dan waktu Anda.
-    </p>
-  </div>
+<% content_for :title, "Kegiatan Relawan" %>
 
+<header class="page-header">
+  <h1>Kegiatan relawan</h1>
   <% if logged_in? && current_user.organization? %>
     <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button" %>
   <% end %>
 </header>
 
-<% content_for :title, "Kegiatan Relawan" %>
-
-<% if logged_in? && current_user.organization? %>
-  <section class="panel">
-    <h2>Kegiatan organisasi Anda</h2>
-
-    <% if @owned_events.any? %>
-      <ul class="list-clean">
-        <% @owned_events.each do |event| %>
-          <li class="list-item">
-            <div>
-              <%= link_to event.title, event %>
-              <div class="text-muted"><%= l event.starts_at, format: :long %></div>
-            </div>
-            <%= status_badge(event) %>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <div class="empty-state">
-        <h3>Belum ada kegiatan</h3>
-        <p>Mulai buat kesempatan relawan pertama untuk organisasi Anda.</p>
-        <%= link_to "Buat kegiatan baru", new_volunteer_event_path, class: "button" %>
-      </div>
+<%= form_with url: volunteer_events_path,
+              method: :get,
+              class: "filters",
+              data: {
+                controller: "auto-submit",
+                turbo_frame: "event-results",
+                turbo_action: "advance"
+              } do |form| %>
+  <fieldset class="chips">
+    <legend class="visually-hidden">Isu</legend>
+    <% [ [ "Semua", "" ], *VolunteerEvent::ISSUES.map { |issue| [ issue, issue ] } ].each do |label, value| %>
+      <label class="chip">
+        <%= form.radio_button :category, value,
+                              checked: params[:category].to_s == value,
+                              data: { action: "change->auto-submit#submitNow" } %>
+        <%= label %>
+      </label>
     <% end %>
-  </section>
-<% end %>
+  </fieldset>
 
-<section>
-  <h2>Kegiatan yang akan datang</h2>
-
-  <%= form_with url: volunteer_events_path,
-                method: :get,
-                class: "filter-panel panel",
-                data: {
-                  controller: "auto-submit",
-                  turbo_frame: "event-results",
-                  turbo_action: "advance"
-                } do |form| %>
-    <div class="filter-grid">
-      <div class="field">
-        <%= form.label :query, "Cari kegiatan" %>
-        <%= form.search_field :query,
-                              value: params[:query],
-                              placeholder: "Judul atau deskripsi",
-                              data: { action: "input->auto-submit#submit" } %>
-      </div>
-      <div class="field">
-        <%= form.label :category, "Kategori" %>
-        <%= form.select :category,
-                        options_for_select(@categories, params[:category]),
-                        { include_blank: "Semua kategori" },
-                        data: { action: "change->auto-submit#submitNow" } %>
-      </div>
-      <div class="field">
-        <%= form.label :location, "Lokasi" %>
-        <%= form.search_field :location,
-                              value: params[:location],
-                              placeholder: "Kota atau tempat",
-                              data: { action: "input->auto-submit#submit" } %>
-      </div>
-      <div class="field">
-        <%= form.label :date, "Tanggal mulai" %>
-        <%= form.date_field :date,
-                            value: params[:date],
-                            data: { action: "change->auto-submit#submitNow" } %>
-      </div>
+  <div class="filters__fields">
+    <div class="field">
+      <%= form.label :query, "Cari kegiatan" %>
+      <%= form.search_field :query,
+                            value: params[:query],
+                            placeholder: "Judul atau deskripsi",
+                            data: { action: "input->auto-submit#submit" } %>
     </div>
-
-    <div class="filter-actions">
-      <%= form.submit "Terapkan filter" %>
+    <div class="field">
+      <%= form.label :location, "Lokasi" %>
+      <%= form.search_field :location,
+                            value: params[:location],
+                            placeholder: "Kota atau tempat",
+                            data: { action: "input->auto-submit#submit" } %>
+    </div>
+    <div class="field">
+      <%= form.label :date, "Tanggal mulai" %>
+      <%= form.date_field :date,
+                          value: params[:date],
+                          data: { action: "change->auto-submit#submitNow" } %>
+    </div>
+    <div class="actions">
+      <%= form.submit "Terapkan filter", name: nil %>
       <%= link_to "Reset", volunteer_events_path, class: "button button--secondary" %>
     </div>
-  <% end %>
+  </div>
+<% end %>
 
-  <%# Results update in place as the filter changes; links inside still open full pages. %>
-  <%= turbo_frame_tag "event-results", target: "_top", class: "event-results" do %>
-    <p class="results-count" role="status"><%= @total_count %> kegiatan ditemukan</p>
+<%# Results update in place as the filter changes; links inside still open full pages. %>
+<%= turbo_frame_tag "event-results", target: "_top", class: "event-results" do %>
+  <p class="results-count" role="status"><%= @total_count %> kegiatan ditemukan</p>
 
-    <% if @events.any? %>
-      <div class="event-list">
-        <%= render partial: "event_card", collection: @events, as: :event %>
-      </div>
+  <% if @events.any? %>
+    <div class="event-list event-list--start">
+      <%= render partial: "event_card", collection: @events, as: :event %>
+    </div>
 
-      <% if @total_pages > 1 %>
-        <nav class="pagination" aria-label="Halaman kegiatan">
-          <% if @page > 1 %>
-            <%= link_to "Sebelumnya",
-                        volunteer_events_path(request.query_parameters.merge(page: @page - 1)),
-                        class: "button button--secondary",
-                        rel: "prev",
-                        data: { turbo_frame: "event-results", turbo_action: "advance" } %>
-          <% end %>
-          <span class="text-muted">Halaman <%= @page %> dari <%= @total_pages %></span>
-          <% if @page < @total_pages %>
-            <%= link_to "Berikutnya",
-                        volunteer_events_path(request.query_parameters.merge(page: @page + 1)),
-                        class: "button button--secondary",
-                        rel: "next",
-                        data: { turbo_frame: "event-results", turbo_action: "advance" } %>
-          <% end %>
-        </nav>
-      <% end %>
-    <% else %>
-      <div class="empty-state">
-        <h3>Tidak ada kegiatan ditemukan</h3>
-        <p>Coba ubah kata kunci atau reset filter pencarian Anda.</p>
-        <%= link_to "Reset filter", volunteer_events_path, class: "button button--secondary" %>
-      </div>
+    <% if @total_pages > 1 %>
+      <nav class="pagination" aria-label="Halaman kegiatan">
+        <% if @page > 1 %>
+          <%= link_to "Sebelumnya",
+                      volunteer_events_path(request.query_parameters.merge(page: @page - 1)),
+                      class: "button button--secondary",
+                      rel: "prev",
+                      data: { turbo_frame: "event-results", turbo_action: "advance" } %>
+        <% end %>
+        <span class="text-muted">Halaman <%= @page %> dari <%= @total_pages %></span>
+        <% if @page < @total_pages %>
+          <%= link_to "Berikutnya",
+                      volunteer_events_path(request.query_parameters.merge(page: @page + 1)),
+                      class: "button button--secondary",
+                      rel: "next",
+                      data: { turbo_frame: "event-results", turbo_action: "advance" } %>
+        <% end %>
+      </nav>
     <% end %>
+  <% else %>
+    <div class="empty-state">
+      <h3>Belum ada kegiatan yang cocok</h3>
+      <p>Coba isu, kata kunci, atau tanggal lain.</p>
+      <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button" %>
+    </div>
   <% end %>
-</section>
+<% end %>

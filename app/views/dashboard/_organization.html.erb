@@ -1,0 +1,29 @@
+<section>
+  <h2>Kegiatan Anda</h2>
+
+  <% if @owned_events.any? %>
+    <ul class="list-clean">
+      <% @owned_events.each do |event| %>
+        <% waiting = event.started? || event.cancelled? ? 0 : @pending_counts[event.id].to_i %>
+        <li class="list-item">
+          <div>
+            <%= link_to event.title, event %>
+            <div class="text-muted"><%= l event.starts_at, format: :long %></div>
+          </div>
+          <span class="actions">
+            <% if waiting.positive? %>
+              <strong><%= waiting %> pendaftar menunggu jawaban</strong>
+            <% end %>
+            <%= status_badge(event) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="empty-state">
+      <h3>Belum ada kegiatan</h3>
+      <p>Pasang kegiatan pertama organisasi Anda, lalu pilih relawannya.</p>
+      <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button" %>
+    </div>
+  <% end %>
+</section>

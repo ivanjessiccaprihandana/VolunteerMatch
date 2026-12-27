@@ -58,17 +58,17 @@ class VolunteerEventsControllerTest < ActionDispatch::IntegrationTest
   test "public can combine category and location filters" do
     matching = create_event(
       title: "Kelas Akhir Pekan",
-      category: "Pendidikan",
+      category: "Gunung",
       location: "Jakarta Selatan"
     )
     other = create_event(
       title: "Tanam Pohon Kota",
-      category: "Lingkungan",
+      category: "Hutan",
       location: "Jakarta Selatan"
     )
 
     get volunteer_events_url, params: {
-      category: "Pendidikan",
+      category: "Gunung",
       location: "jakarta"
     }
 
@@ -92,6 +92,35 @@ class VolunteerEventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", volunteer_event_path(matching), text: matching.title
     assert_select "a[href=?]", volunteer_event_path(other), count: 0
+  end
+
+  test "issues are radio buttons and the chosen one stays checked" do
+    get volunteer_events_url, params: { category: "Satwa" }
+
+    assert_select "input[type=radio][name=category]", VolunteerEvent::ISSUES.size + 1
+    assert_select "input[type=radio][checked][value=?]", "Satwa"
+  end
+
+  test "the edit form keeps an older category" do
+    event = create_event
+    event.update_column(:category, "Pendidikan")
+    login_as(@organization)
+
+    get edit_volunteer_event_url(event)
+    assert_select "option[selected][value=?]", "Pendidikan"
+
+    get new_volunteer_event_url
+    assert_select "select[name=?] option[value=?]", "volunteer_event[category]", "Pendidikan", count: 0
+  end
+
+  test "event page explains why a visitor can no longer register" do
+    event = create_event
+    event.update_column(:registration_deadline, 1.hour.ago)
+
+    get volunteer_event_url(event)
+
+    assert_match "Pendaftaran ditutup", response.body
+    assert_select "a[href=?]", login_path, text: "Masuk untuk mendaftar", count: 0
   end
 
   test "organization can create an event" do
@@ -159,7 +188,7 @@ class VolunteerEventsControllerTest < ActionDispatch::IntegrationTest
     {
       title: "Penanaman Pohon",
       description: "Menanam pohon bersama warga sekitar.",
-      category: "Lingkungan",
+      category: "Hutan",
       location: "Bandung",
       starts_at: 10.days.from_now.change(usec: 0),
       ends_at: 10.days.from_now.change(usec: 0) + 3.hours,

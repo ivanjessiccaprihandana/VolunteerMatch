@@ -15,7 +15,7 @@ class VolunteerEventTest < ActiveSupport::TestCase
       organization: @organization,
       title: "Bersih Pantai",
       description: "Kegiatan membersihkan pantai bersama.",
-      category: "Lingkungan",
+      category: "Hutan",
       location: "Pantai Ancol",
       starts_at: 2.weeks.from_now,
       ends_at: 2.weeks.from_now + 4.hours,
@@ -95,7 +95,7 @@ class VolunteerEventTest < ActiveSupport::TestCase
     target_start = target_date.in_time_zone + 9.hours
     target_event = VolunteerEvent.create!(
       @attributes.merge(
-        category: "Pendidikan",
+        category: "Gunung",
         location: "Jakarta Selatan",
         starts_at: target_start,
         ends_at: target_start + 3.hours
@@ -103,7 +103,7 @@ class VolunteerEventTest < ActiveSupport::TestCase
     )
 
     results = VolunteerEvent
-              .in_category("Pendidikan")
+              .in_category("Gunung")
               .in_location("jakarta")
               .starting_on(target_date)
 

@@ -1,22 +1,9 @@
 <% content_for :title, "Masuk" %>
 
 <section class="auth-shell">
-  <div class="auth-intro">
-    <p class="eyebrow">Selamat datang kembali</p>
-    <h2>Aksi kecil hari ini bisa menjadi perubahan besar.</h2>
-    <p class="lead">
-      Masuk untuk melanjutkan kontribusi, mengecek status pendaftaran,
-      atau mengelola kegiatan organisasi Anda.
-    </p>
-    <ul class="auth-benefits">
-      <li>Semua kegiatan tersimpan rapi</li>
-      <li>Status pendaftaran mudah dipantau</li>
-      <li>Data akun terlindungi dengan aman</li>
-    </ul>
-  </div>
+  <%= render "shared/auth_photo" %>
 
-  <div class="auth-card card">
-    <p class="eyebrow">Akses akun</p>
+  <div class="auth-card">
     <h1>Masuk ke VolunteerHub</h1>
     <p class="text-muted">Gunakan email dan password yang sudah terdaftar.</p>
 
