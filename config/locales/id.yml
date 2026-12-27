@@ -23,6 +23,8 @@ id:
         location: Lokasi
         meeting_point: Titik kumpul
         what_to_bring: Yang perlu dibawa
+        photo: Foto kegiatan
+        photo_description: Keterangan foto
         starts_at: Waktu mulai
         ends_at: Waktu selesai
         registration_deadline: Batas pendaftaran
@@ -81,6 +83,9 @@ id:
               cancellation_final: >-
                 tidak dapat diubah karena kegiatan sudah dibatalkan dan relawan sudah diberi tahu.
                 Buat kegiatan baru jika ingin menjadwalkan ulang
+            photo:
+              not_an_image: harus berupa file JPG, PNG, atau WebP
+              too_big: terlalu besar. Maksimal 2 MB
             starts_at:
               must_be_in_future: harus di masa mendatang
             ends_at:

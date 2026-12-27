@@ -16,7 +16,18 @@ module MediaHelper
     svg.sub("<svg", %(<svg class="#{css}" aria-hidden="true" focusable="false")).html_safe
   end
 
-  # Photo shown for an event's issue until organizations can upload their own.
+  # The organization's own photo, or the photo of the event's issue.
+  def event_photo_tag(event, sizes: "100vw", css: nil, alt: "", **options)
+    return category_photo_tag(event.category, sizes: sizes, css: css, **options) unless event.photo_stored?
+
+    image_tag rails_storage_proxy_path(event.photo), alt: alt, decoding: "async", class: css, **options
+  end
+
+  def event_photo_url(event)
+    event.photo_stored? ? rails_storage_proxy_url(event.photo) : image_url(category_photo_path(event.category))
+  end
+
+  # Photo shown for an event's issue when the event has no photo of its own.
   # Events from before the five issues get the neutral Bromo landscape.
   def category_photo_path(category, small: false)
     name = VolunteerEvent::ISSUES.include?(category) ? category.parameterize : "bromo"

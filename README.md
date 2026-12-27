@@ -24,7 +24,7 @@ lewat email di setiap langkah.
 |---|---|
 | Pengunjung | Menjelajah lima isu lingkungan dari beranda, melihat kegiatan terdekat, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
 | Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, melihat kegiatan yang dihadiri dan jam kontribusi, menghapus akun |
-| Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, mengisi titik kumpul dan barang yang perlu dibawa, menerima atau menolak pendaftar, mengubah jadwal atau membatalkan kegiatan (relawan diberi tahu otomatis), menandai relawan yang hadir |
+| Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, memasang foto kegiatan, mengisi titik kumpul dan barang yang perlu dibawa, menerima atau menolak pendaftar, mengubah jadwal atau membatalkan kegiatan (relawan diberi tahu otomatis), menandai relawan yang hadir |
 | Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi |
 
 **Email otomatis:** konfirmasi akun, reset password, pendaftar baru (ke
@@ -180,7 +180,7 @@ Caddy, NGINX, atau Cloudflare. Endpoint `/up` dipakai sebagai health check.
       [Syarat Penggunaan](app/views/pages/terms.html.erb) sudah ditinjau
       oleh pihak yang memahami UU PDP
 
-## Backup database
+## Backup database dan foto
 
 Gunakan backup otomatis dari penyedia database jika ada (Render, Railway, RDS,
 dan sejenisnya). Untuk docker-compose di VPS, jadwalkan dump harian dengan cron:
@@ -195,6 +195,22 @@ Pulihkan dengan:
 ```bash
 docker compose exec -T db pg_restore -U volunteermatch -d volunteermatch_production --clean < backups/vm-YYYY-MM-DD.dump
 ```
+
+Foto kegiatan disimpan di folder `storage`, bukan di database, jadi perlu
+dibackup juga:
+
+```bash
+docker compose exec -T web tar -C /rails/storage -czf - . > backups/foto-YYYY-MM-DD.tar.gz
+```
+
+Pulihkan dengan:
+
+```bash
+docker compose exec -T web tar -C /rails/storage -xzf - < backups/foto-YYYY-MM-DD.tar.gz
+```
+
+Di platform container seperti Render atau Railway, pasang disk tetap di
+`/rails/storage`. Tanpa itu, foto hilang setiap kali deploy.
 
 Simpan salinan backup di luar server (object storage) dan uji proses restore
 secara berkala.
@@ -249,8 +265,10 @@ kartu). Saat menambah foto, tambahkan juga kreditnya di file itu. Ikon dari
 
 ## Keterbatasan yang diketahui
 
-- Kegiatan belum bisa punya foto sendiri. Setiap kartu memakai foto sesuai
-  isunya sampai fitur unggah foto oleh organisasi dibuat.
+- Setiap kegiatan hanya bisa punya satu foto. Foto dikecilkan di browser
+  sebelum dikirim. Tanpa JavaScript, foto di atas 2 MB ditolak dan lokasi GPS
+  di dalam foto tidak terhapus.
+- Admin belum bisa menghapus foto kegiatan milik organisasi.
 - Rate limit disimpan di file cache lokal, sehingga hanya berlaku per server.
   Jika menjalankan lebih dari satu server, gunakan Redis atau Solid Cache.
 - Belum ada fitur moderasi kegiatan atau laporan penyalahgunaan dari pengguna.

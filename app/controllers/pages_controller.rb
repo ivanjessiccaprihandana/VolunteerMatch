@@ -8,6 +8,7 @@ class PagesController < ApplicationController
     @issue = params[:category].presence_in(VolunteerEvent::ISSUES)
     @events = upcoming.in_category(@issue)
                       .with_accepted_count
+                      .with_attached_photo
                       .includes(organization: :organization_profile)
                       .limit(HOME_EVENTS)
 
