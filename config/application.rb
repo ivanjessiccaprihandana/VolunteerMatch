@@ -25,8 +25,9 @@ module VolunteerMatch
 
     config.active_record.default_timezone = :utc
 
-    # No image variants yet. Turn this back on (with the image_processing gem)
-    # when organizations can upload event photos.
+    # shortcut: the browser shrinks event photos before upload, so there is one
+    # size per photo. Turn this on (with the image_processing gem and libvips)
+    # when photos need several sizes or cleaning on the server.
     config.active_storage.variant_processor = :disabled
   end
 end

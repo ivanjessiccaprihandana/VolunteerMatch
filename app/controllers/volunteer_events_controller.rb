@@ -15,7 +15,7 @@ class VolunteerEventsController < ApplicationController
     @total_count = events.count
     @page = params[:page].to_i.clamp(1, 10_000)
     @total_pages = [ (@total_count / VolunteerEvent::PER_PAGE.to_f).ceil, 1 ].max
-    @events = events.with_accepted_count.includes(organization: :organization_profile).page(@page)
+    @events = events.with_accepted_count.with_attached_photo.includes(organization: :organization_profile).page(@page)
   end
 
   def show
@@ -53,6 +53,7 @@ class VolunteerEventsController < ApplicationController
 
   def update
     if @event.update(event_params)
+      @event.photo.purge_later if params[:remove_photo] == "1" && !event_params.key?(:photo)
       notice =
         if @event.saved_change_to_status?(to: "cancelled")
           "Kegiatan dibatalkan. Relawan yang terdaftar akan diberi tahu lewat email."
@@ -99,7 +100,7 @@ class VolunteerEventsController < ApplicationController
   end
 
   def event_params
-    params.require(:volunteer_event).permit(
+    permitted = params.require(:volunteer_event).permit(
       :title,
       :description,
       :category,
@@ -110,7 +111,12 @@ class VolunteerEventsController < ApplicationController
       :ends_at,
       :registration_deadline,
       :capacity,
-      :status
+      :status,
+      :photo,
+      :photo_description
     )
+    # Only real files: a text value could attach another organization's photo.
+    permitted.delete(:photo) unless permitted[:photo].is_a?(ActionDispatch::Http::UploadedFile)
+    permitted
   end
 end

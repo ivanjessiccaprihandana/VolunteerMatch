@@ -1,10 +1,10 @@
 <% content_for :title, @event.title %>
 <% content_for :description, truncate(@event.description.squish, length: 160) %>
-<% content_for :og_image, category_photo_path(@event.category) %>
+<% content_for :og_image, event_photo_url(@event) %>
 <% content_for :full_bleed, true %>
 
 <header class="hero hero--event">
-  <%= category_photo_tag @event.category, css: "hero__photo", fetchpriority: "high" %>
+  <%= event_photo_tag @event, css: "hero__photo", alt: @event.photo_description.to_s, fetchpriority: "high" %>
   <div class="hero__content container">
     <h1><%= @event.title %></h1>
     <p>

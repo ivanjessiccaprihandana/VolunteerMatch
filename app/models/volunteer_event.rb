@@ -3,12 +3,15 @@ class VolunteerEvent < ApplicationRecord
   # category they were saved with (Lingkungan, Pendidikan and so on).
   ISSUES = [ "Gunung", "Pantai dan laut", "Hutan", "Satwa", "Sampah" ].freeze
   PER_PAGE = 12
+  PHOTO_TYPES = %w[image/jpeg image/png image/webp].freeze
+  PHOTO_MAX_BYTES = 2.megabytes
 
   belongs_to :organization, class_name: "User", inverse_of: :volunteer_events
   has_many :event_registrations, dependent: :destroy
   has_many :registered_volunteers,
            through: :event_registrations,
            source: :volunteer
+  has_one_attached :photo
 
   enum :status, {
     draft: 0,
@@ -19,7 +22,7 @@ class VolunteerEvent < ApplicationRecord
 
   normalizes :title, :location, with: ->(value) { value.to_s.squish }
   # Blank becomes nil, so saving the form untouched is not seen as a change.
-  normalizes :meeting_point, with: ->(value) { value.to_s.squish.presence }
+  normalizes :meeting_point, :photo_description, with: ->(value) { value.to_s.squish.presence }
 
   # A new date needs a new reminder.
   before_save -> { self.reminder_sent_at = nil }, if: :will_save_change_to_starts_at?
@@ -79,6 +82,7 @@ class VolunteerEvent < ApplicationRecord
   validates :location, presence: true, length: { maximum: 255 }
   validates :meeting_point, length: { maximum: 255 }
   validates :what_to_bring, length: { maximum: 2_000 }
+  validates :photo_description, length: { maximum: 200 }
   validates :starts_at, presence: true
   validates :ends_at, presence: true
   validates :registration_deadline, presence: true
@@ -90,6 +94,7 @@ class VolunteerEvent < ApplicationRecord
               less_than_or_equal_to: 10_000
             }
 
+  validate :photo_is_a_small_image, if: -> { attachment_changes["photo"].respond_to?(:attachable) }
   validate :organization_account_required
   validate :organization_verified_to_publish
   validate :cancellation_is_final
@@ -102,6 +107,11 @@ class VolunteerEvent < ApplicationRecord
   after_update_commit :notify_volunteers_of_cancellation,
                       if: -> { saved_change_to_status?(to: "cancelled") }
   after_update_commit :notify_volunteers_of_change, if: :time_or_place_changed?
+
+  # A photo picked in a form that failed validation is attached but not stored.
+  def photo_stored?
+    photo.attached? && photo.blob.persisted?
+  end
 
   # The five issues, plus the older category this event was saved with, so
   # editing it does not force a new choice.
@@ -142,6 +152,17 @@ class VolunteerEvent < ApplicationRecord
   end
 
   private
+
+  # Reads the file itself: Rails would trust the name of a renamed file.
+  def photo_is_a_small_image
+    file = attachment_changes["photo"].attachable
+    file = file[:io] if file.is_a?(Hash)
+    type = Marcel::MimeType.for(file)
+    file.rewind
+
+    errors.add(:photo, :not_an_image) unless type.in?(PHOTO_TYPES)
+    errors.add(:photo, :too_big) if photo.blob.byte_size > PHOTO_MAX_BYTES
+  end
 
   def organization_account_required
     return if organization.nil? || organization.organization?

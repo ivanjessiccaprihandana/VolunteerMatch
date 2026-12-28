@@ -52,6 +52,32 @@
     <small>Ditampilkan di halaman kegiatan dan dikirim lewat email pengingat sehari sebelum kegiatan.</small>
   </div>
 
+  <div class="field field--full" data-controller="photo-upload">
+    <%= form.label :photo, "Foto kegiatan (opsional)" %>
+    <%= image_tag (event.photo_stored? ? rails_storage_proxy_path(event.photo) : "data:,"),
+                  alt: "Pratinjau foto kegiatan",
+                  class: "photo-preview",
+                  hidden: !event.photo_stored?,
+                  data: { photo_upload_target: "preview" } %>
+    <%= form.file_field :photo,
+                        accept: VolunteerEvent::PHOTO_TYPES.join(","),
+                        aria: { describedby: "photo-help" },
+                        data: { photo_upload_target: "input", action: "change->photo-upload#shrink" } %>
+    <small id="photo-help">JPG, PNG, atau WebP. Paling bagus foto mendatar. Pastikan Anda berhak memakai fotonya dan orang yang terlihat sudah setuju. Tanpa foto, kegiatan memakai foto isunya.</small>
+    <p class="field__status" role="status" data-photo-upload-target="status"></p>
+    <% if event.photo_stored? %>
+      <label class="check"><%= check_box_tag :remove_photo, "1", params[:remove_photo] == "1" %> Hapus foto ini</label>
+    <% end %>
+  </div>
+
+  <div class="field field--full">
+    <%= form.label :photo_description, "Keterangan foto (opsional)" %>
+    <%= form.text_field :photo_description,
+                        maxlength: 200,
+                        placeholder: "Contoh: Relawan menanam mangrove di Pantai Ancol" %>
+    <small>Dibacakan untuk relawan yang memakai pembaca layar.</small>
+  </div>
+
   <div class="field">
     <%= form.label :starts_at, "Waktu mulai" %>
     <%= form.datetime_local_field :starts_at, required: true %>

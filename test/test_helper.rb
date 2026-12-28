@@ -4,6 +4,11 @@ require "rails/test_help"
 
 module TestDataHelpers
   PASSWORD = "password123".freeze
+  PHOTO_FILE = Rails.root.join("app/assets/images/photos/bromo-kecil.jpg")
+
+  def photo_upload
+    Rack::Test::UploadedFile.new(PHOTO_FILE, "image/jpeg")
+  end
 
   # Confirmed by default, and organizations are verified by default, because
   # most tests are about what happens after onboarding.

@@ -292,12 +292,17 @@ button.button--danger:hover { border-color: var(--merah); color: #fff; backgroun
 .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .field { display: grid; gap: 0.35rem; }
 .field--full { grid-column: 1 / -1; }
+.field__status { margin: 0; font-size: 0.85rem; font-weight: 700; }
+.field__status:empty { display: none; }
+.photo-preview { width: min(24rem, 100%); aspect-ratio: 3 / 2; border-radius: var(--radius-small); object-fit: cover; }
+.photo-preview[hidden] { display: none; }
+.check { display: flex; align-items: center; gap: 0.5rem; }
 .form-footer { margin-top: 1.25rem; color: var(--ink-soft); text-align: center; }
 .form-note { margin: 0; font-size: 0.85rem; }
 
 label { color: var(--ink); font-size: 0.9rem; font-weight: 700; }
 
-input:not([type="submit"], [type="radio"]), select, textarea {
+input:not([type="submit"], [type="radio"], [type="checkbox"]), select, textarea {
   width: 100%;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-small);
@@ -309,7 +314,7 @@ input:not([type="submit"], [type="radio"]), select, textarea {
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 textarea { min-height: 120px; resize: vertical; }
-input:not([type="submit"], [type="radio"]):focus, select:focus, textarea:focus {
+input:not([type="submit"], [type="radio"], [type="checkbox"]):focus, select:focus, textarea:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-soft);
 }

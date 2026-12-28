@@ -1,7 +1,7 @@
 <%# The title is the only link (a clean name for screen readers); its ::after covers the card. %>
 <article class="event-card">
   <div class="event-card__photo leaf">
-    <%= category_photo_tag event.category, sizes: "(max-width: 620px) 60vw, 33vw", loading: "lazy" %>
+    <%= event_photo_tag event, sizes: "(max-width: 620px) 60vw, 33vw", loading: "lazy" %>
   </div>
   <time class="event-card__date" datetime="<%= event.starts_at.to_date.iso8601 %>">
     <span class="event-card__day"><%= event.starts_at.day %></span>
