@@ -17,7 +17,7 @@ export default class extends Controller {
 
     const submit = this.inputTarget.form.querySelector("[type=submit]")
     submit.disabled = true
-    this.statusTarget.textContent = "Menyiapkan foto..."
+    this.statusTarget.textContent = "Preparing the photo..."
 
     try {
       const canvas = await this.draw(file)
@@ -27,13 +27,13 @@ export default class extends Controller {
       if (this.inputTarget.files[0] !== file) return
 
       const files = new DataTransfer()
-      files.items.add(new File([blob], "foto-kegiatan.jpg", { type: "image/jpeg" }))
+      files.items.add(new File([blob], "event-photo.jpg", { type: "image/jpeg" }))
       this.inputTarget.files = files.files
-      this.show(canvas.toDataURL("image/jpeg", 0.6), "Foto siap. Simpan kegiatan untuk memasangnya.")
+      this.show(canvas.toDataURL("image/jpeg", 0.6), "Photo ready. Save the event to use it.")
     } catch {
       if (this.inputTarget.files[0] !== file) return
       this.inputTarget.value = ""
-      this.show(this.savedPhoto, "Foto ini tidak bisa dibaca. Pilih file JPG, PNG, atau WebP lain.")
+      this.show(this.savedPhoto, "We couldn't read this photo. Choose another JPG, PNG or WebP file.")
     } finally {
       submit.disabled = false
     }

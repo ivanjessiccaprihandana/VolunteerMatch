@@ -28,29 +28,29 @@ class ApplicationController < ActionController::Base
   def require_login
     return if logged_in?
 
-    redirect_to login_path, alert: "Silakan masuk terlebih dahulu."
+    redirect_to login_path, alert: "Please log in first."
   end
 
   def require_organization
     return if current_user&.organization?
 
-    redirect_to dashboard_path, alert: "Fitur ini hanya tersedia untuk organisasi."
+    redirect_to dashboard_path, alert: "Only organizations can do that."
   end
 
   def require_volunteer
     return if current_user&.volunteer?
 
-    redirect_to dashboard_path, alert: "Fitur ini hanya tersedia untuk relawan."
+    redirect_to dashboard_path, alert: "Only volunteers can do that."
   end
 
   def require_admin
     return if current_user&.admin?
 
-    redirect_to root_path, alert: "Halaman ini hanya untuk admin."
+    redirect_to root_path, alert: "That page is for admins only."
   end
 
   def rate_limited
     redirect_back fallback_location: root_path,
-                  alert: "Terlalu banyak percobaan. Silakan coba lagi beberapa menit lagi."
+                  alert: "Too many attempts. Try again in a few minutes."
   end
 end

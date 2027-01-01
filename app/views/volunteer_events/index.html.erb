@@ -1,9 +1,9 @@
-<% content_for :title, "Kegiatan Relawan" %>
+<% content_for :title, "Events" %>
 
 <header class="page-header">
-  <h1>Kegiatan relawan</h1>
+  <h1>Find an event</h1>
   <% if logged_in? && current_user.organization? %>
-    <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button" %>
+    <%= link_to "Create an event", new_volunteer_event_path, class: "button" %>
   <% end %>
 </header>
 
@@ -16,8 +16,8 @@
                 turbo_action: "advance"
               } do |form| %>
   <fieldset class="chips">
-    <legend class="visually-hidden">Isu</legend>
-    <% [ [ "Semua", "" ], *VolunteerEvent::ISSUES.map { |issue| [ issue, issue ] } ].each do |label, value| %>
+    <legend class="visually-hidden">Cause</legend>
+    <% [ [ "All causes", "" ], *VolunteerEvent::ISSUES.map { |issue| [ issue_label(issue), issue ] } ].each do |label, value| %>
       <label class="chip">
         <%= form.radio_button :category, value,
                               checked: params[:category].to_s == value,
@@ -29,27 +29,27 @@
 
   <div class="filters__fields">
     <div class="field">
-      <%= form.label :query, "Cari kegiatan" %>
+      <%= form.label :query, "Search events" %>
       <%= form.search_field :query,
                             value: params[:query],
-                            placeholder: "Judul atau deskripsi",
+                            placeholder: "Name or description",
                             data: { action: "input->auto-submit#submit" } %>
     </div>
     <div class="field">
-      <%= form.label :location, "Lokasi" %>
+      <%= form.label :location, "Place" %>
       <%= form.search_field :location,
                             value: params[:location],
-                            placeholder: "Kota atau tempat",
+                            placeholder: "City or province",
                             data: { action: "input->auto-submit#submit" } %>
     </div>
     <div class="field">
-      <%= form.label :date, "Tanggal mulai" %>
+      <%= form.label :date, "Date" %>
       <%= form.date_field :date,
                           value: params[:date],
                           data: { action: "change->auto-submit#submitNow" } %>
     </div>
     <div class="actions">
-      <%= form.submit "Terapkan filter", name: nil %>
+      <%= form.submit "Apply filters", name: nil %>
       <%= link_to "Reset", volunteer_events_path, class: "button button--secondary" %>
     </div>
   </div>
@@ -57,7 +57,7 @@
 
 <%# Results update in place as the filter changes; links inside still open full pages. %>
 <%= turbo_frame_tag "event-results", target: "_top", class: "event-results" do %>
-  <p class="results-count" role="status"><%= @total_count %> kegiatan ditemukan</p>
+  <p class="results-count" role="status"><%= pluralize(@total_count, "event") %> found</p>
 
   <% if @events.any? %>
     <div class="event-list event-list--start">
@@ -65,17 +65,17 @@
     </div>
 
     <% if @total_pages > 1 %>
-      <nav class="pagination" aria-label="Halaman kegiatan">
+      <nav class="pagination" aria-label="Event pages">
         <% if @page > 1 %>
-          <%= link_to "Sebelumnya",
+          <%= link_to "Previous",
                       volunteer_events_path(request.query_parameters.merge(page: @page - 1)),
                       class: "button button--secondary",
                       rel: "prev",
                       data: { turbo_frame: "event-results", turbo_action: "advance" } %>
         <% end %>
-        <span class="text-muted">Halaman <%= @page %> dari <%= @total_pages %></span>
+        <span class="text-muted">Page <%= @page %> of <%= @total_pages %></span>
         <% if @page < @total_pages %>
-          <%= link_to "Berikutnya",
+          <%= link_to "Next",
                       volunteer_events_path(request.query_parameters.merge(page: @page + 1)),
                       class: "button button--secondary",
                       rel: "next",
@@ -85,9 +85,9 @@
     <% end %>
   <% else %>
     <div class="empty-state">
-      <h3>Belum ada kegiatan yang cocok</h3>
-      <p>Coba isu, kata kunci, atau tanggal lain.</p>
-      <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button" %>
+      <h3>No matching events yet</h3>
+      <p>Try another cause, word or date.</p>
+      <%= link_to "See all events", volunteer_events_path, class: "button" %>
     </div>
   <% end %>
 <% end %>

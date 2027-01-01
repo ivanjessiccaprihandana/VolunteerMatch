@@ -1,30 +1,30 @@
 <% if @next_registration %>
   <% event = @next_registration.volunteer_event %>
   <section class="next-up" aria-labelledby="next-up-title">
-    <div class="next-up__photo leaf"><%= event_photo_tag event, sizes: "(max-width: 620px) 60vw, 30vw" %></div>
+    <div class="next-up__photo photo-frame"><%= event_photo_tag event, sizes: "(max-width: 620px) 60vw, 30vw" %></div>
     <div>
-      <p>Kegiatan Anda berikutnya</p>
+      <p>Your next event</p>
       <h2 id="next-up-title"><%= event.title %></h2>
       <p>
-        <%= l event.starts_at, format: "%A, %-d %B %Y pukul %H.%M" %> WIB di <%= event.location %>.
-        <% if event.meeting_point.present? %>Titik kumpul: <%= event.meeting_point %>.<% end %>
+        <%= l event.starts_at, format: "%A, %-d %B %Y at %H:%M" %> WIB in <%= event.location %>.
+        <% if event.meeting_point.present? %>Meeting point: <%= event.meeting_point %>.<% end %>
       </p>
       <p><%= status_badge(@next_registration) %></p>
-      <%= link_to "Lihat kegiatan", event, class: "button" %>
+      <%= link_to "View event", event, class: "button" %>
     </div>
   </section>
 <% end %>
 
 <dl class="totals">
-  <div><dt>Kegiatan dihadiri</dt><dd><%= @attended_count %></dd></div>
-  <div><dt>Jam kontribusi</dt><dd><%= format_hours(@contribution_hours) %></dd></div>
+  <div><dt>Events attended</dt><dd><%= @attended_count %></dd></div>
+  <div><dt>Volunteer hours</dt><dd><%= format_hours(@contribution_hours) %></dd></div>
 </dl>
 <% if @attended_count.zero? %>
-  <p class="text-muted">Jejak aksi Anda tercatat setelah penyelenggara menandai Anda hadir.</p>
+  <p class="text-muted">Your impact is counted once an organizer marks you as attended.</p>
 <% end %>
 
 <section>
-  <h2>Riwayat pendaftaran</h2>
+  <h2>Your sign-ups</h2>
 
   <% if @event_registrations.any? %>
     <ul class="list-clean">
@@ -36,10 +36,10 @@
           </div>
           <span class="actions">
             <% if registration.attended? %>
-              <span class="badge">✓ Hadir</span>
+              <span class="badge">✓ Attended</span>
             <% end %>
             <% if registration.volunteer_event.cancelled? %>
-              <span class="badge badge--cancelled">Kegiatan dibatalkan</span>
+              <span class="badge badge--cancelled">Event cancelled</span>
             <% end %>
             <%= status_badge(registration) %>
           </span>
@@ -48,9 +48,9 @@
     </ul>
   <% else %>
     <div class="empty-state">
-      <h3>Belum ada pendaftaran</h3>
-      <p>Pilih isu yang Anda pedulikan, lalu daftar ke kegiatannya.</p>
-      <%= link_to "Cari kegiatan", volunteer_events_path, class: "button" %>
+      <h3>No sign-ups yet</h3>
+      <p>Choose a cause you care about, then sign up for an event.</p>
+      <%= link_to "Find an event", volunteer_events_path, class: "button" %>
     </div>
   <% end %>
 </section>

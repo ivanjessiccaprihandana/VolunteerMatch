@@ -103,8 +103,8 @@ GEM
     connection_pool (3.0.3)
     crass (1.0.10)
     date (3.6.0)
-    debug (1.11.1)
-      irb (~> 1.10)
+    debug (1.13.3)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     drb (2.2.3)
     erb (6.0.7)
@@ -145,7 +145,7 @@ GEM
     matrix (0.4.3)
     mini_mime (1.1.5)
     minitest (5.27.0)
-    msgpack (1.8.7)
+    msgpack (1.8.8)
     net-imap (0.6.8)
       date
       net-protocol
@@ -156,9 +156,9 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7-x64-mingw-ucrt)
+    nokogiri (1.20.0-x64-mingw-ucrt)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.20.0-x86_64-linux-gnu)
       racc (~> 1.4)
     parallel (2.3.0)
     parser (3.3.14.0)
@@ -205,9 +205,6 @@ GEM
     rails-html-sanitizer (1.7.2)
       loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
-    rails-i18n (8.1.0)
-      i18n (>= 0.7, < 2)
-      railties (>= 8.0.0, < 9)
     railties (8.1.4.1)
       actionpack (= 8.1.4.1)
       activesupport (= 8.1.4.1)
@@ -330,7 +327,6 @@ DEPENDENCIES
   pg (~> 1.1)
   puma (>= 5.0)
   rails (~> 8.1.4)
-  rails-i18n (~> 8.0)
   rubocop-rails-omakase
   sentry-rails
   sentry-ruby

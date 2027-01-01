@@ -87,6 +87,7 @@ class EventRegistrationTest < ActiveSupport::TestCase
       description: "Mengumpulkan buku untuk taman baca.",
       category: "Gunung",
       location: "Jakarta",
+      province: "Jakarta",
       starts_at: 10.days.from_now,
       ends_at: 10.days.from_now + 3.hours,
       registration_deadline: 8.days.from_now,

@@ -1,11 +1,11 @@
-<% content_for :title, "Kredit foto" %>
+<% content_for :title, "Photo credits" %>
 
 <article class="prose">
-  <h1>Kredit foto</h1>
+  <h1>Photo credits</h1>
   <p>
-    Foto dan video di VolunteerHub berasal dari Wikimedia Commons dan dipakai sesuai lisensinya.
-    Foto diperkecil ukurannya dan bisa terpotong mengikuti bentuk bingkai. Video Bromo dipotong
-    menjadi 14 detik, dikecilkan, dan diputar tanpa suara.
+    The photos and video on VolunteerMatch come from Wikimedia Commons and are used under their
+    licenses. Photos were made smaller and may be cropped to fit their frame. The Bromo video was
+    cut to 14 seconds, made smaller and plays without sound.
   </p>
 
   <ul class="credit-list">
@@ -15,9 +15,9 @@
         <div>
           <p class="credit-list__title"><%= link_to credit["title"], credit["source_url"], rel: "noopener" %></p>
           <p class="text-muted">
-            <%= key == "bromo" ? "Video" : "Foto" %> oleh <%= credit["author"] %>, lisensi
+            <%= key == "bromo" ? "Video" : "Photo" %> by <%= credit["author"] %>, licensed under
             <%= link_to credit["license"], credit["license_url"], rel: "noopener license" %>.
-            Dipakai untuk <%= photo_usage(key) %>.
+            Used for <%= photo_usage(key) %>.
           </p>
         </div>
       </li>
@@ -25,8 +25,8 @@
   </ul>
 
   <p class="text-muted">
-    Ikon dari <%= link_to "Lucide", "https://lucide.dev", rel: "noopener" %> (lisensi ISC).
-    Huruf Montserrat karya Julieta Ulanovsky dan kontributor, serta Marcellus karya Astigmatic
-    (keduanya SIL Open Font License).
+    Icons by <%= link_to "Lucide", "https://lucide.dev", rel: "noopener" %> (ISC license).
+    Fonts: Montserrat by Julieta Ulanovsky and contributors, and Marcellus by Astigmatic
+    (both SIL Open Font License).
   </p>
 </article>

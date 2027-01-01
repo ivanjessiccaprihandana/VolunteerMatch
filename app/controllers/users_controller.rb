@@ -4,7 +4,7 @@ class UsersController < ApplicationController
   rate_limit to: 5, within: 10.minutes, only: :create, with: -> { rate_limited }
 
   def new
-    # "Daftarkan organisasi" links preselect the organization account type.
+    # "Register your organization" links preselect the organization account type.
     @user = User.new(role: params[:role].presence_in(PUBLIC_ROLES) || "volunteer")
   end
 
@@ -14,7 +14,7 @@ class UsersController < ApplicationController
     if @user.save
       UserMailer.with(user: @user).email_confirmation.deliver_later
       redirect_to login_path,
-                  notice: "Akun berhasil dibuat. Kami telah mengirim tautan konfirmasi ke #{@user.email}."
+                  notice: "Account created. We've sent a confirmation link to #{@user.email}."
     else
       render :new, status: :unprocessable_entity
     end

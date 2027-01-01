@@ -1,0 +1,15 @@
+<%= turbo_frame_tag "search-results", target: "_top" do %>
+  <% if @events.any? %>
+    <ul class="search-results">
+      <% @events.each do |event| %>
+        <li><%= link_to event do %>
+          <%= event_photo_tag event, sizes: "80px" %>
+          <span><strong><%= event.title %></strong><small><%= l event.starts_at, format: "%-d %B" %> in <%= event.location %></small></span>
+        <% end %></li>
+      <% end %>
+    </ul>
+    <%= link_to "See all #{@total_count} results", volunteer_events_path(query: params[:query]) if @total_count > @events.size %>
+  <% else %>
+    <p>No matching events yet. Try another word or place.</p>
+  <% end %>
+<% end %>

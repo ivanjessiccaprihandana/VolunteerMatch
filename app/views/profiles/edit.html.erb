@@ -1,15 +1,17 @@
+<% content_for :title, "Edit profile" %>
+
 <header class="page-header">
   <div class="page-header__copy">
-    <h1>Edit Profil</h1>
-    <p class="lead">Informasi yang lengkap membantu membangun kepercayaan.</p>
+    <h1>Edit profile</h1>
+    <p class="lead">A complete profile helps others trust you.</p>
   </div>
-  <%= link_to "Batal", profile_path, class: "button button--secondary" %>
+  <%= link_to "Cancel", profile_path, class: "button button--secondary" %>
 </header>
 
 <section class="panel">
   <% if @profile.errors.any? %>
     <section class="error-summary">
-      <h2>Profil belum dapat disimpan:</h2>
+      <h2>Your profile couldn't be saved:</h2>
       <ul>
         <% @profile.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -24,19 +26,19 @@
                 class: "form-grid" do |form| %>
     <% if current_user.volunteer? %>
       <div class="field">
-        <%= form.label :phone, "Nomor telepon" %>
+        <%= form.label :phone, "Phone number" %>
         <%= form.telephone_field :phone, autocomplete: "tel" %>
       </div>
       <div class="field">
-        <%= form.label :city, "Kota" %>
+        <%= form.label :city, "City" %>
         <%= form.text_field :city %>
       </div>
       <div class="field field--full">
-        <%= form.label :skills, "Keahlian" %>
+        <%= form.label :skills, "Skills" %>
         <%= form.text_area :skills %>
       </div>
       <div class="field field--full">
-        <%= form.label :availability, "Ketersediaan" %>
+        <%= form.label :availability, "Availability" %>
         <%= form.text_field :availability %>
       </div>
       <div class="field field--full">
@@ -45,15 +47,15 @@
       </div>
     <% else %>
       <div class="field field--full">
-        <%= form.label :organization_name, "Nama organisasi" %>
+        <%= form.label :organization_name, "Organization name" %>
         <%= form.text_field :organization_name %>
       </div>
       <div class="field">
-        <%= form.label :phone, "Nomor telepon" %>
+        <%= form.label :phone, "Phone number" %>
         <%= form.telephone_field :phone, autocomplete: "tel" %>
       </div>
       <div class="field">
-        <%= form.label :city, "Kota" %>
+        <%= form.label :city, "City" %>
         <%= form.text_field :city %>
       </div>
       <div class="field field--full">
@@ -61,13 +63,13 @@
         <%= form.url_field :website %>
       </div>
       <div class="field field--full">
-        <%= form.label :description, "Deskripsi" %>
+        <%= form.label :description, "Description" %>
         <%= form.text_area :description %>
       </div>
     <% end %>
 
     <div class="field field--full">
-      <%= form.submit "Simpan profil" %>
+      <%= form.submit "Save profile" %>
     </div>
   <% end %>
 </section>

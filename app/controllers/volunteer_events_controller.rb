@@ -42,7 +42,7 @@ class VolunteerEventsController < ApplicationController
     @event = current_user.volunteer_events.build(event_params)
 
     if @event.save
-      redirect_to @event, notice: "Kegiatan berhasil dibuat."
+      redirect_to @event, notice: "Event created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -56,9 +56,9 @@ class VolunteerEventsController < ApplicationController
       @event.photo.purge_later if params[:remove_photo] == "1" && !event_params.key?(:photo)
       notice =
         if @event.saved_change_to_status?(to: "cancelled")
-          "Kegiatan dibatalkan. Relawan yang terdaftar akan diberi tahu lewat email."
+          "Event cancelled. Everyone who signed up will be told by email."
         else
-          "Kegiatan berhasil diperbarui."
+          "Event updated."
         end
       redirect_to @event, notice: notice
     else
@@ -69,12 +69,12 @@ class VolunteerEventsController < ApplicationController
   def destroy
     unless @event.deletable?
       redirect_to @event,
-                  alert: "Kegiatan yang sudah memiliki pendaftar tidak dapat dihapus. Ubah statusnya menjadi Dibatalkan agar relawan diberi tahu."
+                  alert: "An event people have signed up for can't be deleted. Change its status to Cancelled so volunteers are told."
       return
     end
 
     @event.destroy!
-    redirect_to volunteer_events_path, notice: "Kegiatan berhasil dihapus."
+    redirect_to volunteer_events_path, notice: "Event deleted."
   end
 
   private
@@ -92,7 +92,7 @@ class VolunteerEventsController < ApplicationController
     return unless @event.draft?
     return if logged_in? && @event.organization == current_user
 
-    redirect_to volunteer_events_path, alert: "Kegiatan tidak tersedia."
+    redirect_to volunteer_events_path, alert: "This event isn't available."
   end
 
   def set_owned_event
@@ -105,6 +105,7 @@ class VolunteerEventsController < ApplicationController
       :description,
       :category,
       :location,
+      :province,
       :meeting_point,
       :what_to_bring,
       :starts_at,

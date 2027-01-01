@@ -1,6 +1,6 @@
 <% if event.errors.any? %>
   <section class="error-summary">
-    <h2>Kegiatan belum dapat disimpan:</h2>
+    <h2>The event couldn't be saved:</h2>
     <ul>
       <% event.errors.full_messages.each do |message| %>
         <li><%= message %></li>
@@ -11,51 +11,57 @@
 
 <%= form_with model: event, class: "form-grid" do |form| %>
   <div class="field field--full">
-    <%= form.label :title, "Nama kegiatan" %>
+    <%= form.label :title, "Event name" %>
     <%= form.text_field :title,
                         required: true,
-                        placeholder: "Contoh: Bersih Pantai Bersama" %>
+                        placeholder: "For example: Clean up Ancol beach" %>
   </div>
 
   <div class="field field--full">
-    <%= form.label :description, "Deskripsi" %>
+    <%= form.label :description, "Description" %>
     <%= form.text_area :description,
                        required: true,
-                       placeholder: "Jelaskan tujuan dan aktivitas kegiatan" %>
+                       placeholder: "What is the goal, and what will volunteers do?" %>
   </div>
 
   <div class="field">
-    <%= form.label :category, "Isu" %>
+    <%= form.label :category, "Cause" %>
     <%= form.select :category,
-                    event.category_choices,
-                    { include_blank: "Pilih isu" },
+                    event.category_choices.map { |category| [ issue_label(category), category ] },
+                    { include_blank: "Choose a cause" },
                     required: true %>
   </div>
 
   <div class="field">
-    <%= form.label :location, "Lokasi" %>
-    <%= form.text_field :location, required: true, placeholder: "Jakarta" %>
+    <%= form.label :province, "Province" %>
+    <%= form.select :province, VolunteerEvent::PROVINCES.keys, { include_blank: "Choose a province" }, required: true %>
+    <small>Puts the event on the map on the home page.</small>
   </div>
 
   <div class="field field--full">
-    <%= form.label :meeting_point, "Titik kumpul (opsional)" %>
+    <%= form.label :location, "City or place" %>
+    <%= form.text_field :location, required: true, placeholder: "For example: North Jakarta" %>
+  </div>
+
+  <div class="field field--full">
+    <%= form.label :meeting_point, "Meeting point (optional)" %>
     <%= form.text_field :meeting_point,
                         maxlength: 255,
-                        placeholder: "Contoh: Gerbang utama Pantai Ancol, dekat pos jaga" %>
+                        placeholder: "For example: Main gate of Ancol beach, next to the guard post" %>
   </div>
 
   <div class="field field--full">
-    <%= form.label :what_to_bring, "Yang perlu dibawa relawan (opsional)" %>
+    <%= form.label :what_to_bring, "What volunteers should bring (optional)" %>
     <%= form.text_area :what_to_bring,
                        maxlength: 2_000,
-                       placeholder: "Contoh: sarung tangan, botol minum isi ulang, topi, pakaian yang boleh kotor" %>
-    <small>Ditampilkan di halaman kegiatan dan dikirim lewat email pengingat sehari sebelum kegiatan.</small>
+                       placeholder: "For example: gloves, a refillable bottle, a hat, clothes that can get dirty" %>
+    <small>Shown on the event page and sent in the reminder email the day before.</small>
   </div>
 
   <div class="field field--full" data-controller="photo-upload">
-    <%= form.label :photo, "Foto kegiatan (opsional)" %>
+    <%= form.label :photo, "Event photo (optional)" %>
     <%= image_tag (event.photo_stored? ? rails_storage_proxy_path(event.photo) : "data:,"),
-                  alt: "Pratinjau foto kegiatan",
+                  alt: "Preview of the event photo",
                   class: "photo-preview",
                   hidden: !event.photo_stored?,
                   data: { photo_upload_target: "preview" } %>
@@ -63,54 +69,54 @@
                         accept: VolunteerEvent::PHOTO_TYPES.join(","),
                         aria: { describedby: "photo-help" },
                         data: { photo_upload_target: "input", action: "change->photo-upload#shrink" } %>
-    <small id="photo-help">JPG, PNG, atau WebP. Paling bagus foto mendatar. Pastikan Anda berhak memakai fotonya dan orang yang terlihat sudah setuju. Tanpa foto, kegiatan memakai foto isunya.</small>
+    <small id="photo-help">JPG, PNG or WebP. Landscape photos work best. Make sure you may use the photo and everyone in it has agreed. Without a photo, the event shows the photo of its cause.</small>
     <p class="field__status" role="status" data-photo-upload-target="status"></p>
     <% if event.photo_stored? %>
-      <label class="check"><%= check_box_tag :remove_photo, "1", params[:remove_photo] == "1" %> Hapus foto ini</label>
+      <label class="check"><%= check_box_tag :remove_photo, "1", params[:remove_photo] == "1" %> Remove this photo</label>
     <% end %>
   </div>
 
   <div class="field field--full">
-    <%= form.label :photo_description, "Keterangan foto (opsional)" %>
+    <%= form.label :photo_description, "Photo description (optional)" %>
     <%= form.text_field :photo_description,
                         maxlength: 200,
-                        placeholder: "Contoh: Relawan menanam mangrove di Pantai Ancol" %>
-    <small>Dibacakan untuk relawan yang memakai pembaca layar.</small>
+                        placeholder: "For example: Volunteers planting mangroves on Ancol beach" %>
+    <small>Read aloud to volunteers who use a screen reader.</small>
   </div>
 
   <div class="field">
-    <%= form.label :starts_at, "Waktu mulai" %>
+    <%= form.label :starts_at, "Start time" %>
     <%= form.datetime_local_field :starts_at, required: true %>
   </div>
 
   <div class="field">
-    <%= form.label :ends_at, "Waktu selesai" %>
+    <%= form.label :ends_at, "End time" %>
     <%= form.datetime_local_field :ends_at, required: true %>
   </div>
 
   <div class="field">
-    <%= form.label :registration_deadline, "Batas pendaftaran" %>
+    <%= form.label :registration_deadline, "Sign-up deadline" %>
     <%= form.datetime_local_field :registration_deadline, required: true %>
   </div>
 
   <div class="field">
-    <%= form.label :capacity, "Kapasitas relawan" %>
+    <%= form.label :capacity, "Volunteer spots" %>
     <%= form.number_field :capacity, min: 1, required: true %>
   </div>
 
   <div class="field field--full">
-    <%= form.label :status, "Status publikasi" %>
+    <%= form.label :status, "Status" %>
     <%= form.select :status,
                     status_options_for(VolunteerEvent) %>
     <% unless current_user.verified_organization? %>
-      <small>Organisasi Anda belum diverifikasi, jadi kegiatan hanya bisa disimpan sebagai draf.</small>
+      <small>Your organization isn't verified yet, so the event can only be saved as a draft.</small>
     <% end %>
     <% if event.persisted? && !event.cancelled? && event.event_registrations.active.exists? %>
-      <small>Mengubah waktu, lokasi, atau titik kumpul, atau mengubah status menjadi <strong>Dibatalkan</strong>, akan mengirim email pemberitahuan ke semua relawan yang terdaftar.</small>
+      <small>If you change the time, place or meeting point, or set the status to <strong>Cancelled</strong>, everyone who signed up gets an email.</small>
     <% end %>
   </div>
 
   <div class="field field--full">
-    <%= form.submit event.persisted? ? "Simpan perubahan" : "Buat kegiatan" %>
+    <%= form.submit event.persisted? ? "Save changes" : "Create event" %>
   </div>
 <% end %>

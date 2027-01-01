@@ -14,7 +14,7 @@ class ProfilesController < ApplicationController
     @profile = current_profile
 
     if @profile.update(profile_params)
-      redirect_to profile_path, notice: "Profil berhasil diperbarui."
+      redirect_to profile_path, notice: "Profile updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -53,6 +53,6 @@ class ProfilesController < ApplicationController
   def require_profile_role
     return if current_user&.volunteer? || current_user&.organization?
 
-    redirect_to dashboard_path, alert: "Role ini tidak memiliki profil publik."
+    redirect_to dashboard_path, alert: "Admin accounts have no profile."
   end
 end

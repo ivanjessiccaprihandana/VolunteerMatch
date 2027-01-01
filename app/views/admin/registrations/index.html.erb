@@ -1,0 +1,75 @@
+<% content_for :title, "Sign-ups" %>
+
+<header class="page-header">
+  <div class="page-header__copy">
+    <h1>Sign-ups</h1>
+    <p class="lead">
+      Everyone who signed up for an event, newest first. Organizations approve
+      or decline their own volunteers.
+    </p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Filter sign-ups">
+  <% [ [ "All", nil ], *status_options_for(EventRegistration) ].each do |label, status| %>
+    <%= link_to label,
+                admin_registrations_path({ status: status, query: params[:query].presence }.compact),
+                class: "button #{'button--secondary' unless @status == status}",
+                aria: { current: (@status == status ? "page" : nil) } %>
+  <% end %>
+</nav>
+
+<%= form_with url: admin_registrations_path, method: :get, class: "filters" do |form| %>
+  <%= form.hidden_field :status, value: @status if @status %>
+  <div class="filters__fields">
+    <div class="field">
+      <%= form.label :query, "Search sign-ups" %>
+      <%= form.search_field :query, value: params[:query], placeholder: "Volunteer, email or event" %>
+    </div>
+    <div class="actions">
+      <%= form.submit "Search", name: nil %>
+    </div>
+  </div>
+<% end %>
+
+<p class="results-count" role="status"><%= pluralize(@total_count, "sign-up") %> found</p>
+
+<% if @registrations.any? %>
+  <ul class="list-clean">
+    <% @registrations.each do |registration| %>
+      <% event = registration.volunteer_event %>
+      <li class="list-item list-item--stacked">
+        <div>
+          <h3><%= registration.volunteer.name %></h3>
+          <p class="text-muted"><%= mail_to registration.volunteer.email %></p>
+          <p>
+            <%= link_to event.title, event %>,
+            <%= l event.starts_at, format: "%-d %B %Y" %>, by <%= event.organization.display_name %>
+          </p>
+          <p class="text-muted">Signed up <%= l registration.created_at, format: "%-d %B %Y, %H:%M" %></p>
+        </div>
+        <div class="actions">
+          <% if registration.attended? %><span class="badge">✓ Attended</span><% end %>
+          <%= status_badge(registration) %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @total_pages > 1 %>
+    <nav class="pagination" aria-label="Sign-up pages">
+      <% if @page > 1 %>
+        <%= link_to "Previous", admin_registrations_path(request.query_parameters.merge(page: @page - 1)), class: "button button--secondary", rel: "prev" %>
+      <% end %>
+      <span class="text-muted">Page <%= @page %> of <%= @total_pages %></span>
+      <% if @page < @total_pages %>
+        <%= link_to "Next", admin_registrations_path(request.query_parameters.merge(page: @page + 1)), class: "button button--secondary", rel: "next" %>
+      <% end %>
+    </nav>
+  <% end %>
+<% else %>
+  <div class="empty-state">
+    <h3>No sign-ups found</h3>
+    <p>Try another status or search word.</p>
+  </div>
+<% end %>

@@ -1,5 +1,5 @@
 module ApplicationHelper
-  # Translated label for an enum value, e.g. status_label(event) => "Dipublikasikan".
+  # Translated label for an enum value, e.g. status_label(event) => "Published".
   def enum_label(record, attribute = :status)
     value = record.public_send(attribute)
     return "" if value.blank?
@@ -21,9 +21,14 @@ module ApplicationHelper
     end
   end
 
-  # 12.5 -> "12,5", 3.0 -> "3"
+  # 12.5 -> "12.5", 3.0 -> "3"
   def format_hours(hours)
     number_with_precision(hours, precision: 1, strip_insignificant_zeros: true)
+  end
+
+  # Each word in its own box, so the stylesheet can let them rise one by one.
+  def rising_words(text)
+    safe_join(text.split.map { |word| tag.span(tag.span(word)) }, " ")
   end
 
   def role_label(user)

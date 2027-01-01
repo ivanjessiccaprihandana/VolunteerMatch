@@ -14,6 +14,16 @@ class EventRegistration < ApplicationRecord
   scope :active, -> { where(status: %i[pending accepted]) }
   scope :attended, -> { where.not(attended_at: nil) }
 
+  # Searches the volunteer's name and email and the event's title.
+  def self.matching_text(query)
+    return all if query.blank?
+
+    joins(:volunteer, :volunteer_event).where(
+      "users.name ILIKE :pattern OR users.email ILIKE :pattern OR volunteer_events.title ILIKE :pattern",
+      pattern: "%#{sanitize_sql_like(query.strip)}%"
+    )
+  end
+
   # Hours spent in the field, summed over the events of these registrations.
   def self.total_hours
     seconds = joins(:volunteer_event)

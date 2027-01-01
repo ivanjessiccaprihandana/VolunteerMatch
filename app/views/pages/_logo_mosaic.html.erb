@@ -1,15 +1,21 @@
-<%# The VolunteerHub mark (shared/_logo) filled with photos of four issues. %>
-<svg class="logo-mosaic" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+<%# The logo mark (shared/_logo) filled with photos of four issues. %>
+<svg class="logo-mosaic" data-controller="reveal" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="mosaic-left"><circle cx="12.5" cy="21" r="9"/></clipPath>
     <clipPath id="mosaic-middle"><circle cx="32" cy="12.5" r="10.4"/></clipPath>
     <clipPath id="mosaic-right"><circle cx="51.5" cy="21" r="9"/></clipPath>
     <clipPath id="mosaic-smile"><path d="M4.8 36.5a4.6 4.6 0 0 1 7.6-3.2Q32 53 51.6 33.3a4.6 4.6 0 0 1 7.6 3.2Q59 39 57.6 40.6 32 72 6.4 40.6 5 39 4.8 36.5Z"/></clipPath>
   </defs>
-  <g class="logo-mosaic__sun"><circle cx="12.5" cy="21" r="10"/><circle cx="51.5" cy="21" r="10"/></g>
-  <circle class="logo-mosaic__middle" cx="32" cy="12.5" r="11.5"/>
-  <image href="<%= image_path category_photo_path("Gunung", small: true) %>" x="-1" y="10" width="30" height="22.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-left)"/>
-  <image href="<%= image_path category_photo_path("Hutan", small: true) %>" x="8" y="0" width="39" height="26" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-middle)"/>
-  <image href="<%= image_path category_photo_path("Pantai dan laut", small: true) %>" x="30" y="11" width="30" height="20" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-right)"/>
-  <image href="<%= image_path category_photo_path("Satwa", small: true) %>" x="4" y="24" width="56" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-smile)"/>
+  <g><circle class="logo-mosaic__sun" cx="12.5" cy="21" r="10"/>
+    <image href="<%= image_path category_photo_path("Gunung", small: true) %>" x="-1" y="10" width="30" height="22.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-left)"/>
+  </g>
+  <g><circle class="logo-mosaic__middle" cx="32" cy="12.5" r="11.5"/>
+    <image href="<%= image_path category_photo_path("Hutan", small: true) %>" x="8" y="0" width="39" height="26" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-middle)"/>
+  </g>
+  <g><circle class="logo-mosaic__sun" cx="51.5" cy="21" r="10"/>
+    <image href="<%= image_path category_photo_path("Pantai dan laut", small: true) %>" x="30" y="11" width="30" height="20" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-right)"/>
+  </g>
+  <g>
+    <image href="<%= image_path category_photo_path("Satwa", small: true) %>" x="4" y="24" width="56" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#mosaic-smile)"/>
+  </g>
 </svg>

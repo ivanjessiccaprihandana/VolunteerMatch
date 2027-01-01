@@ -26,7 +26,7 @@ module Admin
 
       if profile.nil?
         redirect_to admin_organizations_path,
-                    alert: "#{organization.name} belum melengkapi profil organisasi."
+                    alert: "#{organization.name} hasn't completed its organization profile yet."
         return
       end
 
@@ -35,9 +35,9 @@ module Admin
 
       message =
         if verified
-          "#{profile.organization_name} telah diverifikasi."
+          "#{profile.organization_name} is now verified."
         else
-          "Verifikasi #{profile.organization_name} dicabut."
+          "#{profile.organization_name} is no longer verified."
         end
       redirect_to admin_organizations_path(filter: params[:filter].presence_in(FILTERS)), notice: message
     end

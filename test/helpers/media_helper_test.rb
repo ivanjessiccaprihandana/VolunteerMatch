@@ -9,11 +9,11 @@ class MediaHelperTest < ActionView::TestCase
     assert_match(/<rect[^>]*width="18"/, svg)
   end
 
-  test "every issue has its own photo, small photo, headline and blurb" do
+  test "every issue has its own photo, small photo, label and blurb" do
     VolunteerEvent::ISSUES.each do |issue|
       assert_photo category_photo_path(issue)
       assert_photo category_photo_path(issue, small: true)
-      assert issue_headline(issue).present?
+      assert_not_equal issue, issue_label(issue)
       assert issue_blurb(issue).present?
     end
 
@@ -24,6 +24,10 @@ class MediaHelperTest < ActionView::TestCase
     assert_equal "photos/bromo.jpg", category_photo_path("Pendidikan")
     assert_photo "photos/bromo.jpg"
     assert_photo "photos/bromo-kecil.jpg"
+  end
+
+  test "an unknown category keeps its own name" do
+    assert_equal "Sesuatu", issue_label("Sesuatu")
   end
 
   test "every photo in use is credited" do

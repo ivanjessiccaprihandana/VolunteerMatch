@@ -171,7 +171,7 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
     get volunteer_event_url(@event)
 
     assert_response :success
-    assert_select "h2", "Daftar pendaftar"
+    assert_select "h2", "Sign-ups"
     assert_select "h3", registration.volunteer.name
     # Contact details stay hidden until the organizer accepts the volunteer.
     assert_select "p", text: /#{registration.volunteer.email}/, count: 0
@@ -190,9 +190,9 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url
 
     assert_response :success
-    assert_select "h2", "Riwayat pendaftaran"
+    assert_select "h2", "Your sign-ups"
     assert_select "a[href=?]", volunteer_event_path(@event), text: @event.title
-    assert_select "li", text: /Diterima/
+    assert_select "li", text: /Approved/
   end
 
   private
@@ -211,6 +211,7 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
       description: "Kegiatan mengajar anak-anak selama sehari.",
       category: "Gunung",
       location: "Bandung",
+      province: "West Java",
       starts_at: 10.days.from_now.change(usec: 0),
       ends_at: 10.days.from_now.change(usec: 0) + 3.hours,
       registration_deadline: 8.days.from_now.change(usec: 0),

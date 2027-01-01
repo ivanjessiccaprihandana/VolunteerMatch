@@ -3,9 +3,10 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "pages#home"
-  get "/privasi", to: "pages#privacy", as: :privacy
-  get "/syarat", to: "pages#terms", as: :terms
-  get "/kredit-foto", to: "pages#photo_credits", as: :photo_credits
+  get "/search", to: "pages#search", as: :search
+  get "/privacy", to: "pages#privacy", as: :privacy
+  get "/terms", to: "pages#terms", as: :terms
+  get "/photo-credits", to: "pages#photo_credits", as: :photo_credits
 
   resources :users, only: %i[new create]
 
@@ -14,12 +15,12 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: :logout
 
   # Email confirmation (link from the email) and resending it.
-  get "/konfirmasi-email", to: "email_confirmations#show", as: :email_confirmation
-  get "/konfirmasi-email/kirim-ulang", to: "email_confirmations#new", as: :new_email_confirmation
-  post "/konfirmasi-email/kirim-ulang", to: "email_confirmations#create"
+  get "/confirm-email", to: "email_confirmations#show", as: :email_confirmation
+  get "/confirm-email/resend", to: "email_confirmations#new", as: :new_email_confirmation
+  post "/confirm-email/resend", to: "email_confirmations#create"
 
   # Forgotten password.
-  resource :password_reset, only: %i[new create edit update], path: "lupa-password"
+  resource :password_reset, only: %i[new create edit update], path: "forgot-password"
 
   get "/dashboard", to: "dashboard#show", as: :dashboard
   resource :profile, only: %i[show edit update]
@@ -39,5 +40,6 @@ Rails.application.routes.draw do
   namespace :admin do
     root "organizations#index"
     resources :organizations, only: %i[index update]
+    resources :registrations, only: :index, path: "sign-ups"
   end
 end

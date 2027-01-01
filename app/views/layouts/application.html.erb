@@ -1,23 +1,25 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
   <head>
-<% page_title = content_for?(:title) ? "#{yield(:title)} · VolunteerHub" : "VolunteerHub: kegiatan relawan dari organisasi terverifikasi" %>
-<% page_description = content_for?(:description) ? yield(:description) : "Cari kegiatan relawan lingkungan dari organisasi yang sudah diverifikasi di Indonesia, lalu daftar langsung dari halaman kegiatannya." %>
+<% page_title = content_for?(:title) ? "#{yield(:title)} · VolunteerMatch" : "VolunteerMatch: volunteer for nature in Indonesia" %>
+<% page_description = content_for?(:description) ? yield(:description) : "Find environmental volunteer events from verified organizations across Indonesia and sign up on the event page." %>
     <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= page_description %>">
     <link rel="canonical" href="<%= request.base_url + request.path %>">
     <%# Link previews (WhatsApp, Telegram, social media) %>
-    <meta property="og:site_name" content="VolunteerHub">
+    <meta property="og:site_name" content="VolunteerMatch">
     <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
+    <meta property="og:locale" content="en_US">
     <meta property="og:title" content="<%= page_title %>">
     <meta property="og:description" content="<%= page_description %>">
     <meta property="og:url" content="<%= request.base_url + request.path %>">
     <meta property="og:image" content="<%= image_url(content_for?(:og_image) ? yield(:og_image) : "photos/pantai-dan-laut.jpg") %>">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#14508c">
-    <link rel="icon" href="<%= image_path("brand/volunteerhub-mark.svg") %>" type="image/svg+xml">
+    <meta name="theme-color" content="#0e2238">
+    <%# Turbo fades between pages, and an event's photo grows into its page. %>
+    <meta name="view-transition" content="same-origin">
+    <link rel="icon" href="<%= image_path("brand/volunteermatch-mark.svg") %>" type="image/svg+xml">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -26,41 +28,11 @@
   </head>
 
   <body>
-    <a class="skip-link" href="#main">Lewati ke konten utama</a>
-    <%= yield :announcement %>
+    <a class="skip-link" href="#main">Skip to main content</a>
     <% unverified_organization = logged_in? && current_user.organization? && !current_user.verified_organization? %>
     <%# On full-width pages the header floats over the hero photo until scrolling
         starts, unless a message has to be read above that photo first. %>
-    <% overlay = content_for?(:full_bleed) && flash.empty? && !unverified_organization %>
-    <header class="site-header <%= "site-header--overlay" if overlay %>" data-controller="site-header">
-      <nav class="site-nav container" aria-label="Navigasi utama">
-        <%= link_to(logged_in? ? dashboard_path : root_path, class: "brand") do %>
-          <%= render "shared/logo" %>
-        <% end %>
-
-        <div class="nav-links">
-          <%= link_to "Kegiatan", volunteer_events_path, class: "nav-link" %>
-
-          <% if logged_in? %>
-            <% if current_user.admin? %>
-              <%= link_to "Admin", admin_root_path, class: "nav-link" %>
-            <% end %>
-            <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
-            <% unless current_user.admin? %>
-              <%= link_to "Profil", profile_path, class: "nav-link" %>
-            <% end %>
-            <%= button_to "Keluar",
-                          logout_path,
-                          method: :delete,
-                          class: "nav-link" %>
-          <% else %>
-            <%= link_to "Untuk organisasi", root_path(anchor: "organisasi"), class: "nav-link nav-link--wide" %>
-            <%= link_to "Masuk", login_path, class: "nav-link" %>
-            <%= link_to "Daftar", new_user_path, class: "button" %>
-          <% end %>
-        </div>
-      </nav>
-    </header>
+    <%= render "shared/header", overlay: content_for?(:full_bleed) && flash.empty? && !unverified_organization %>
 
     <%# Pages with a full-width photo opt out of the centered container. %>
     <main id="main" tabindex="-1" class="site-main <%= content_for?(:full_bleed) ? "site-main--full" : "container" %>">
@@ -74,9 +46,8 @@
 
       <% if unverified_organization %>
         <p class="notice-banner" role="status">
-          Organisasi Anda belum diverifikasi. Anda tetap bisa membuat kegiatan sebagai draf;
-          kegiatan dapat dipublikasikan setelah admin memverifikasi
-          <%= link_to "profil organisasi", profile_path %> Anda.
+          Your organization isn't verified yet. You can already save events as drafts, and publish them
+          once an admin has verified your <%= link_to "organization profile", profile_path %>.
         </p>
       <% end %>
       </div>
@@ -87,23 +58,23 @@
     <footer class="site-footer">
       <div class="site-footer__inner container">
         <div>
-          <%= render "shared/logo" %>
-          <p>&copy; <%= Time.current.year %> VolunteerHub</p>
+          <p class="brand"><%= render "shared/logo" %></p>
+          <p>&copy; <%= Time.current.year %> VolunteerMatch</p>
         </div>
-        <nav aria-label="Relawan">
-          <h2>Relawan</h2>
-          <%= link_to "Cari kegiatan", volunteer_events_path %>
-          <%= link_to "Buat akun relawan", new_user_path %>
+        <nav aria-label="Volunteers">
+          <h2>Volunteers</h2>
+          <%= link_to "Find an event", volunteer_events_path %>
+          <%= link_to "Create an account", new_user_path %>
         </nav>
-        <nav aria-label="Organisasi">
-          <h2>Organisasi</h2>
-          <%= link_to "Daftarkan organisasi", new_user_path(role: "organization") %>
+        <nav aria-label="Organizations">
+          <h2>Organizations</h2>
+          <%= link_to "Register your organization", new_user_path(role: "organization") %>
         </nav>
-        <nav aria-label="Informasi">
-          <h2>Informasi</h2>
-          <%= link_to "Kebijakan privasi", privacy_path %>
-          <%= link_to "Syarat penggunaan", terms_path %>
-          <%= link_to "Kredit foto", photo_credits_path %>
+        <nav aria-label="Information">
+          <h2>Information</h2>
+          <%= link_to "Privacy policy", privacy_path %>
+          <%= link_to "Terms of use", terms_path %>
+          <%= link_to "Photo credits", photo_credits_path %>
         </nav>
       </div>
     </footer>

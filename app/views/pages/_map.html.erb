@@ -1,0 +1,31 @@
+<%# Every event is a point in its province. The first press on a point zooms in, the next one opens the event. Without JavaScript the points are a list of links. %>
+<div class="map" data-controller="map" data-action="resize@window->map#arrange">
+  <%= render "land" %>
+  <ul class="map__pins">
+    <% @events.each do |event| %>
+      <% longitude, latitude = VolunteerEvent::PROVINCES.fetch(event.province) %>
+      <% when_and_where = "#{l event.starts_at, format: "%A, %-d %B"} in #{event.location}" %>
+      <li class="map__pin" data-map-target="pin" data-longitude="<%= longitude %>" data-latitude="<%= latitude %>"
+          data-title="<%= event.title %>" data-detail="<%= when_and_where %>, <%= places_left(event).downcase_first %>">
+        <%= link_to event, aria: { label: "#{event.title}, #{when_and_where}" }, data: { action: "map#pick" } do %>
+          <%= event_photo_tag event, sizes: "190px", loading: "lazy" %>
+        <% end %>
+        <span class="map__title"><%= event.title %></span>
+        <span class="map__date"><%= l event.starts_at, format: "%-d %b" %></span>
+      </li>
+    <% end %>
+  </ul>
+  <div class="map__caption container is-wide" data-map-target="caption">
+    <div aria-live="polite">
+      <% overview = @events.one? ? "1 event is waiting for you" : "#{@events.size} events are waiting for you" %>
+      <h3 class="rising" data-map-target="title" data-overview="<%= overview %>"><%= rising_words overview %></h3>
+      <p data-map-target="detail" data-overview="Press a point on the map.">Press a point on the map.</p>
+    </div>
+    <div class="map__actions">
+      <%= link_to "Start with the next one", @events.first, class: "button", data: { map_target: "link", action: "map#open" } %>
+      <button type="button" aria-label="Previous event" data-action="map#previous"><%= icon "chevron-right" %></button>
+      <button type="button" aria-label="Next event" data-action="map#next"><%= icon "chevron-right" %></button>
+      <%= link_to "See all events", volunteer_events_path(category: @issue) %>
+    </div>
+  </div>
+</div>

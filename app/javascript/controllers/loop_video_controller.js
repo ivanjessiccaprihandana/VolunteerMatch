@@ -1,21 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Plays a silent background video only while it is on screen. Phones keep
-// the poster photo and never download the video; people who prefer reduced
-// motion get it paused until they press play.
+// Plays a silent background video only while it is on screen. Phones and
+// people who prefer reduced motion keep the poster photo and never download it.
 export default class extends Controller {
-  static targets = ["video", "button"]
+  static targets = ["video"]
   static values = { src: String }
 
   connect() {
-    if (window.matchMedia("(max-width: 600px)").matches) return
-
-    this.stopped = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    this.buttonTarget.hidden = false
-    this.updateButton()
+    if (window.matchMedia("(max-width: 600px), (prefers-reduced-motion: reduce)").matches) return
 
     this.observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !this.stopped) this.play()
+      if (entry.isIntersecting) this.play()
       else this.videoTarget.pause()
     })
     this.observer.observe(this.videoTarget)
@@ -26,19 +21,9 @@ export default class extends Controller {
     this.videoTarget.pause()
   }
 
-  toggle() {
-    this.stopped = !this.videoTarget.paused
-    if (this.stopped) this.videoTarget.pause()
-    else this.play()
-  }
-
   play() {
     if (!this.videoTarget.hasAttribute("src")) this.videoTarget.src = this.srcValue
-    // A browser may refuse to start it; the poster and the button stay.
-    this.videoTarget.play().catch(() => this.updateButton())
-  }
-
-  updateButton() {
-    this.buttonTarget.textContent = this.videoTarget.paused ? "Putar video" : "Jeda video"
+    // A browser may refuse to start it; the poster photo stays.
+    this.videoTarget.play().catch(() => {})
   }
 }

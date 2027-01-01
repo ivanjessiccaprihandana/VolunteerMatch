@@ -1,15 +1,15 @@
-<% content_for :title, "Daftar" %>
+<% content_for :title, "Sign up" %>
 
 <section class="auth-shell">
   <%= render "shared/auth_photo" %>
 
   <div class="auth-card">
-    <h1>Buat Akun VolunteerHub</h1>
-    <p class="text-muted">Daftar sebagai relawan atau organisasi penyelenggara.</p>
+    <h1>Join VolunteerMatch</h1>
+    <p class="text-muted">Sign up as a volunteer or as an organization.</p>
 
     <% if @user.errors.any? %>
       <section class="error-summary">
-        <h2>Form belum dapat disimpan:</h2>
+        <h2>Your account couldn't be created:</h2>
         <ul>
           <% @user.errors.full_messages.each do |message| %>
             <li><%= message %></li>
@@ -20,7 +20,7 @@
 
     <%= form_with model: @user, class: "form-stack" do |form| %>
       <div class="field">
-        <%= form.label :name, "Nama lengkap" %>
+        <%= form.label :name, "Full name" %>
         <%= form.text_field :name, autocomplete: "name", required: true %>
       </div>
 
@@ -30,9 +30,9 @@
       </div>
 
       <div class="field">
-        <%= form.label :role, "Jenis akun" %>
+        <%= form.label :role, "Account type" %>
         <%= form.select :role,
-                        [["Relawan", "volunteer"], ["Organisasi", "organization"]] %>
+                        [["Volunteer", "volunteer"], ["Organization", "organization"]] %>
       </div>
 
       <div class="field">
@@ -40,27 +40,27 @@
         <%= form.password_field :password,
                                 autocomplete: "new-password",
                                 required: true %>
-        <small>Minimal 8 karakter.</small>
+        <small>At least 8 characters.</small>
       </div>
 
       <div class="field">
-        <%= form.label :password_confirmation, "Konfirmasi password" %>
+        <%= form.label :password_confirmation, "Confirm password" %>
         <%= form.password_field :password_confirmation,
                                 autocomplete: "new-password",
                                 required: true %>
       </div>
 
       <p class="text-muted form-note">
-        Dengan membuat akun, Anda menyetujui
-        <%= link_to "Syarat Penggunaan", terms_path %> dan
-        <%= link_to "Kebijakan Privasi", privacy_path %>.
+        By creating an account you agree to the
+        <%= link_to "terms of use", terms_path %> and
+        <%= link_to "privacy policy", privacy_path %>.
       </p>
 
-      <%= form.submit "Buat akun", class: "button--block" %>
+      <%= form.submit "Create account", class: "button--block" %>
     <% end %>
 
     <p class="form-footer">
-      Sudah memiliki akun? <%= link_to "Masuk", login_path %>
+      Already have an account? <%= link_to "Log in", login_path %>
     </p>
   </div>
 </section>

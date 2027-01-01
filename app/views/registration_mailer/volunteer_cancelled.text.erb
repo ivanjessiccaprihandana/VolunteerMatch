@@ -1,6 +1,6 @@
-Halo <%= @event.organization.name %>,
+Hello <%= @event.organization.name %>,
 
-<%= @volunteer.name %> membatalkan pendaftaran pada kegiatan "<%= @event.title %>".
-Sisa slot sekarang: <%= @event.remaining_capacity %> relawan.
+<%= @volunteer.name %> cancelled their sign-up for "<%= @event.title %>".
+Spots left now: <%= @event.remaining_capacity %>.
 
-Lihat kegiatan: <%= @event_url %>
+View event: <%= @event_url %>

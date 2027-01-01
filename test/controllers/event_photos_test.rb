@@ -18,7 +18,7 @@ class EventPhotosTest < ActionDispatch::IntegrationTest
     get volunteer_events_url
     assert_select ".event-card img[src=?]", path
     get root_url
-    assert_select ".event-card img[src=?]", path
+    assert_select ".map__pin img[src=?]", path
 
     get path
     assert_response :success
@@ -54,7 +54,7 @@ class EventPhotosTest < ActionDispatch::IntegrationTest
 
     patch volunteer_event_url(@event), params: { volunteer_event: { photo: fake } }
     assert_response :unprocessable_entity
-    assert_select ".error-summary li", /JPG, PNG, atau WebP/
+    assert_select ".error-summary li", /JPG, PNG or WebP/
   end
 
   test "another organization can neither change the photo nor reuse its address" do

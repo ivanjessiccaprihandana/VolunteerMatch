@@ -1,13 +1,13 @@
-<% content_for :title, "Konfirmasi email" %>
+<% content_for :title, "Confirm your email" %>
 
 <section class="auth-shell">
   <%= render "shared/auth_photo" %>
 
   <div class="auth-card">
-    <h1>Kirim ulang tautan konfirmasi</h1>
+    <h1>Get a new confirmation link</h1>
     <p class="text-muted">
-      Akun harus dikonfirmasi sebelum bisa dipakai. Tidak menerima email? Cek folder spam,
-      atau kirim ulang tautan di bawah ini.
+      Your account works once your email is confirmed. No email from us? Check your spam
+      folder, or send a new link below.
     </p>
 
     <%= form_with url: new_email_confirmation_path, method: :post, class: "form-stack" do |form| %>
@@ -16,9 +16,9 @@
         <%= form.email_field :email, autocomplete: "email", required: true, value: params[:email] %>
       </div>
 
-      <%= form.submit "Kirim ulang", class: "button--block" %>
+      <%= form.submit "Send link", class: "button--block" %>
     <% end %>
 
-    <p class="form-footer"><%= link_to "Kembali ke halaman masuk", login_path %></p>
+    <p class="form-footer"><%= link_to "Back to log in", login_path %></p>
   </div>
 </section>

@@ -31,7 +31,7 @@ class EventLifecycleTest < ActionDispatch::IntegrationTest
     get volunteer_event_url(@event)
 
     assert_response :success
-    assert_select "h3", "Kegiatan dibatalkan"
+    assert_select "h3", "Event cancelled"
   end
 
   test "unverified organization is told to verify before publishing" do
@@ -98,6 +98,6 @@ class EventLifecycleTest < ActionDispatch::IntegrationTest
 
     get volunteer_event_url(@event)
 
-    assert_select ".badge", text: "Dipublikasikan"
+    assert_select ".badge", text: "Published"
   end
 end
