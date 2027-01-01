@@ -7,19 +7,19 @@ class AccountsController < ApplicationController
 
   def destroy
     unless current_user.authenticate(params[:password].to_s)
-      flash.now[:alert] = "Password salah. Akun tidak dihapus."
+      flash.now[:alert] = "Wrong password. Your account was not deleted."
       return render :edit, status: :unprocessable_entity
     end
 
     unless current_user.deletable?
       flash.now[:alert] = current_user.organization? ?
-        "Batalkan dulu kegiatan mendatang yang masih memiliki relawan aktif." :
-        "Batalkan dulu pendaftaran Anda pada kegiatan mendatang."
+        "First cancel your upcoming events that still have active volunteers." :
+        "First cancel your sign-ups for upcoming events."
       return render :edit, status: :unprocessable_entity
     end
 
     current_user.destroy!
     reset_session
-    redirect_to root_path, notice: "Akun dan data Anda telah dihapus."
+    redirect_to root_path, notice: "Your account and data have been deleted."
   end
 end

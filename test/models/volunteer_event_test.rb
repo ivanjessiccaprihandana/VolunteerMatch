@@ -17,6 +17,7 @@ class VolunteerEventTest < ActiveSupport::TestCase
       description: "Kegiatan membersihkan pantai bersama.",
       category: "Hutan",
       location: "Pantai Ancol",
+      province: "Jakarta",
       starts_at: 2.weeks.from_now,
       ends_at: 2.weeks.from_now + 4.hours,
       registration_deadline: 1.week.from_now,
@@ -97,6 +98,7 @@ class VolunteerEventTest < ActiveSupport::TestCase
       @attributes.merge(
         category: "Gunung",
         location: "Jakarta Selatan",
+        province: "Jakarta",
         starts_at: target_start,
         ends_at: target_start + 3.hours
       )
@@ -108,5 +110,24 @@ class VolunteerEventTest < ActiveSupport::TestCase
               .starting_on(target_date)
 
     assert_equal [ target_event ], results.to_a
+  end
+
+  test "a new event needs a province from the list, an older one can stay without" do
+    organization = create_user(role: :organization)
+    event = organization.volunteer_events.build(default_event_attributes(province: "Atlantis"))
+    assert_not event.valid?
+    assert_includes event.errors[:province], "must be chosen from the list"
+
+    event.province = "Bali"
+    event.save!
+    event.update_column(:province, nil)
+    assert event.update(title: "Judul lain")
+  end
+
+  test "every province lies inside the map drawing" do
+    assert_equal 38, VolunteerEvent::PROVINCES.size
+    VolunteerEvent::PROVINCES.each do |name, (longitude, latitude)|
+      assert longitude.between?(95, 141) && latitude.between?(-11, 6), "#{name} is off the map"
+    end
   end
 end

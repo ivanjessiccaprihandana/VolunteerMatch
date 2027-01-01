@@ -36,7 +36,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".list-item", 1
     assert_select ".list-item a[href=?]", volunteer_event_path(event)
-    assert_select ".list-item strong", "1 pendaftar menunggu jawaban"
+    assert_select ".list-item strong", "1 sign-up waiting for your answer"
   end
 
   test "admin sees how many organizations wait for verification" do
@@ -47,7 +47,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url
 
     assert_operator waiting, :>=, 1
-    assert_select "h2", "#{waiting} organisasi menunggu verifikasi"
+    assert_select "h2", "#{waiting} #{"organization".pluralize(waiting)} waiting for verification"
   end
 
   private

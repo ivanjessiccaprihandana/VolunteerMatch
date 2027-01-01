@@ -49,28 +49,23 @@ module MediaHelper
               **options
   end
 
+  # Categories are stored with their original names; people see these labels.
+  def issue_label(category)
+    t("issues.#{category}", default: category)
+  end
+
   # One line on what volunteering for an issue usually looks like.
   def issue_blurb(issue)
     {
-      "Gunung" => "Membersihkan jalur pendakian dan merawat sumber air di lereng gunung.",
-      "Pantai dan laut" => "Menanam mangrove, merawat terumbu karang, dan menjaga garis pantai.",
-      "Hutan" => "Menanam kembali lahan bekas terbakar dan mencegah api datang lagi.",
-      "Satwa" => "Melepas tukik, menjaga habitat, dan membantu penyelamatan satwa.",
-      "Sampah" => "Memungut, memilah, dan mengurangi sampah sebelum sampai ke laut."
-    }.fetch(issue)
-  end
-
-  def issue_headline(issue)
-    {
-      "Gunung" => "Naik bawa bekal, turun bawa sampah",
-      "Pantai dan laut" => "Satu bibit mangrove menjaga garis pantai",
-      "Hutan" => "Apinya padam, hutannya belum pulih",
-      "Satwa" => "Langkah pertama tukik menuju laut",
-      "Sampah" => "Segenggam plastik yang batal hanyut ke laut"
+      "Gunung" => "Clean hiking trails and care for the springs on the slopes.",
+      "Pantai dan laut" => "Plant mangroves, restore coral reefs and look after the shoreline.",
+      "Hutan" => "Replant burned land and help keep the fires from coming back.",
+      "Satwa" => "Release turtle hatchlings, protect habitats and support animal rescue.",
+      "Sampah" => "Collect, sort and cut down waste before it reaches the sea."
     }.fetch(issue)
   end
 
   def photo_usage(key)
-    key == "bromo" ? "video dan foto alam" : "isu #{key}"
+    key == "bromo" ? "the home page video and as a backup photo" : "the cause #{issue_label(key)}"
   end
 end

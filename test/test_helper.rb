@@ -37,6 +37,7 @@ module TestDataHelpers
       description: "Menanam pohon bersama warga sekitar.",
       category: "Hutan",
       location: "Bandung",
+      province: "West Java",
       starts_at: starts_at,
       ends_at: starts_at + 3.hours,
       registration_deadline: starts_at - 2.days,

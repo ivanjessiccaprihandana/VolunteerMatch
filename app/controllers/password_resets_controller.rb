@@ -12,7 +12,7 @@ class PasswordResetsController < ApplicationController
 
     # Same answer either way, so the form cannot be used to probe for accounts.
     redirect_to login_path,
-                notice: "Jika email tersebut terdaftar, tautan untuk mengatur ulang password telah dikirim."
+                notice: "If that email has an account, we've sent a link to reset the password."
   end
 
   def edit
@@ -26,7 +26,7 @@ class PasswordResetsController < ApplicationController
       # Receiving the reset email proves ownership of the address.
       @user.confirm_email!
       reset_session
-      redirect_to login_path, notice: "Password berhasil diubah. Silakan masuk dengan password baru."
+      redirect_to login_path, notice: "Password changed. Log in with your new password."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -40,7 +40,7 @@ class PasswordResetsController < ApplicationController
     return if @user
 
     redirect_to new_password_reset_path,
-                alert: "Tautan atur ulang password tidak valid atau sudah kedaluwarsa."
+                alert: "That password reset link is invalid or has expired."
   end
 
   def password_params

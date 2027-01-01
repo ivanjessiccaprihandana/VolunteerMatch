@@ -2,6 +2,8 @@ class VolunteerEvent < ApplicationRecord
   # The environmental issues an organization can pick. Older events keep the
   # category they were saved with (Lingkungan, Pendidikan and so on).
   ISSUES = [ "Gunung", "Pantai dan laut", "Hutan", "Satwa", "Sampah" ].freeze
+  # Province name => [longitude, latitude] of its point on the home page map.
+  PROVINCES = YAML.load_file(Rails.root.join("config/provinces.yml")).freeze
   PER_PAGE = 12
   PHOTO_TYPES = %w[image/jpeg image/png image/webp].freeze
   PHOTO_MAX_BYTES = 2.megabytes
@@ -31,6 +33,9 @@ class VolunteerEvent < ApplicationRecord
     published.where("starts_at >= ?", Time.current).order(:starts_at)
   }
 
+  # Upcoming events people can still sign up for.
+  scope :open_for_signup, -> { upcoming.where("registration_deadline > ?", Time.current) }
+
   # Loads each event's accepted volunteer count in the same query, so a list
   # of event cards can show how full each event is without one query per card.
   scope :with_accepted_count, -> {
@@ -50,7 +55,7 @@ class VolunteerEvent < ApplicationRecord
 
     pattern = "%#{sanitize_sql_like(query.strip)}%"
     where(
-      "title ILIKE :pattern OR description ILIKE :pattern",
+      "title ILIKE :pattern OR description ILIKE :pattern OR location ILIKE :pattern OR province ILIKE :pattern",
       pattern: pattern
     )
   end
@@ -63,11 +68,19 @@ class VolunteerEvent < ApplicationRecord
     return all if location.blank?
 
     pattern = "%#{sanitize_sql_like(location.strip)}%"
-    where("location ILIKE ?", pattern)
+    where("location ILIKE :pattern OR province ILIKE :pattern", pattern: pattern)
   end
 
   def self.starting_on(date)
     date.present? ? where(starts_at: date.all_day) : all
+  end
+
+  # The next event of each issue, with how many are coming up (issue_count).
+  def self.next_by_issue
+    upcoming.where(category: ISSUES)
+            .select("DISTINCT ON (category) volunteer_events.*, COUNT(*) OVER (PARTITION BY category) AS issue_count")
+            .reorder(:category, :starts_at)
+            .index_by(&:category)
   end
 
   def self.page(number)
@@ -78,7 +91,8 @@ class VolunteerEvent < ApplicationRecord
   validates :title, presence: true, length: { maximum: 150 }
   validates :description, presence: true, length: { maximum: 10_000 }
   validates :category, presence: true
-  validates :category, inclusion: { in: ISSUES }, if: :will_save_change_to_category?
+  validates :category, inclusion: { in: ISSUES }, allow_blank: true, if: :will_save_change_to_category?
+  validates :province, inclusion: { in: PROVINCES.keys }, if: -> { new_record? || will_save_change_to_province? }
   validates :location, presence: true, length: { maximum: 255 }
   validates :meeting_point, length: { maximum: 255 }
   validates :what_to_bring, length: { maximum: 2_000 }

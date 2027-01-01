@@ -1,51 +1,51 @@
-<% content_for :title, "Kebijakan Privasi" %>
+<% content_for :title, "Privacy policy" %>
 
 <article class="panel prose">
-  <h1>Kebijakan Privasi</h1>
-  <p class="text-muted">Berlaku sejak 24 November 2026. Diperbarui 27 Desember 2026.</p>
+  <h1>Privacy policy</h1>
+  <p class="text-muted">In effect since 24 November 2026. Updated 28 December 2026.</p>
 
-  <h2>Data yang kami kumpulkan</h2>
+  <h2>What we collect</h2>
   <ul>
-    <li><strong>Akun:</strong> nama, email, dan password (disimpan dalam bentuk hash, tidak dapat dibaca).</li>
-    <li><strong>Profil relawan:</strong> nomor telepon, kota, keahlian, ketersediaan, dan bio. Semuanya opsional.</li>
-    <li><strong>Profil organisasi:</strong> nama organisasi, kontak, website, dan deskripsi.</li>
-    <li><strong>Pendaftaran:</strong> kegiatan yang Anda daftar, motivasi yang Anda tulis, statusnya, dan catatan kehadiran yang ditandai penyelenggara setelah kegiatan dimulai.</li>
-    <li><strong>Foto kegiatan:</strong> foto dan keterangan yang diunggah organisasi. Foto ini bisa dilihat siapa saja dan dihapus bersama kegiatannya.</li>
-    <li><strong>Teknis:</strong> log server (alamat IP, waktu akses) untuk keamanan dan penanganan gangguan.</li>
+    <li><strong>Account:</strong> your name, email and password (stored as a hash, so nobody can read it).</li>
+    <li><strong>Volunteer profile:</strong> phone number, city, skills, availability and bio. All optional.</li>
+    <li><strong>Organization profile:</strong> organization name, contact details, website and description.</li>
+    <li><strong>Sign-ups:</strong> the events you sign up for, the reason you give, the status, and the attendance the organizer records once the event has started.</li>
+    <li><strong>Event photos:</strong> photos and descriptions uploaded by organizations. Anyone can see them, and they are deleted together with their event.</li>
+    <li><strong>Technical:</strong> server logs (IP address, time of access) for security and troubleshooting.</li>
   </ul>
 
-  <h2>Untuk apa data digunakan</h2>
+  <h2>What we use it for</h2>
   <ul>
-    <li>Menjalankan layanan: mendaftarkan Anda ke kegiatan dan mengirim pemberitahuan status, perubahan jadwal, dan pengingat lewat email.</li>
-    <li>Menghitung jejak aksi Anda (jumlah kegiatan dan jam kontribusi) di dashboard Anda.</li>
-    <li>Menampilkan jumlah relawan yang hadir dan total jamnya di beranda, <strong>tanpa nama</strong>.</li>
-    <li>Keamanan: mencegah penyalahgunaan, seperti percobaan login berulang dan organisasi palsu.</li>
+    <li>Running the service: signing you up for events and emailing you about your status, schedule changes and reminders.</li>
+    <li>Counting your impact (events and volunteer hours) in your dashboard.</li>
+    <li>Showing the number of volunteers who showed up and their total hours on the home page, <strong>without names</strong>.</li>
+    <li>Security: preventing abuse, such as repeated login attempts and fake organizations.</li>
   </ul>
-  <p>Kami tidak menjual data Anda dan tidak memakainya untuk iklan.</p>
+  <p>We don't sell your data or use it for advertising.</p>
 
-  <h2>Siapa yang dapat melihat data Anda</h2>
+  <h2>Who can see your data</h2>
   <ul>
-    <li>Saat Anda mendaftar ke kegiatan, penyelenggara melihat <strong>nama dan motivasi</strong> Anda.</li>
-    <li><strong>Email dan nomor telepon</strong> baru diperlihatkan ke penyelenggara setelah pendaftaran Anda <strong>diterima</strong>, agar mereka dapat menghubungi Anda.</li>
-    <li><strong>Catatan kehadiran</strong> hanya terlihat oleh Anda dan penyelenggara kegiatan tersebut.</li>
-    <li>Admin VolunteerHub dapat melihat data akun organisasi untuk keperluan verifikasi.</li>
+    <li>When you sign up for an event, its organizer sees your <strong>name and the reason you gave</strong>.</li>
+    <li>The organizer sees your <strong>email and phone number</strong> only after <strong>approving</strong> your sign-up, so they can contact you.</li>
+    <li>Your <strong>attendance</strong> is visible only to you and the organizer of that event.</li>
+    <li>VolunteerMatch admins can see organizations' account details to verify them.</li>
   </ul>
 
-  <h2>Hak Anda</h2>
+  <h2>Your rights</h2>
   <p>
-    Sesuai Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda berhak
-    mengakses, memperbaiki, dan menghapus data pribadi Anda. Anda dapat mengubah profil kapan
-    saja dan <%= link_to "menghapus akun", logged_in? ? edit_account_path : login_path %>
-    beserta seluruh datanya secara permanen.
+    Under Indonesia's Law No. 27 of 2022 on Personal Data Protection, you have the right to
+    access, correct and delete your personal data. You can change your profile at any time and
+    <%= link_to "delete your account", logged_in? ? edit_account_path : login_path %>
+    with all of its data permanently.
   </p>
 
-  <h2>Penyimpanan dan keamanan</h2>
+  <h2>Storage and security</h2>
   <p>
-    Data disimpan di server database yang dilindungi dan dikirim melalui koneksi terenkripsi (HTTPS).
-    Data akun dihapus saat Anda menghapus akun. Cadangan database dapat menyimpan salinan
-    hingga masa retensi cadangan berakhir.
+    Data is kept on a protected database server and sent over an encrypted connection (HTTPS).
+    Your account data is deleted when you delete your account. Database backups may hold a copy
+    until their retention period ends.
   </p>
 
-  <h2>Kontak</h2>
-  <p>Pertanyaan tentang privasi dapat dikirim ke <%= mail_to ENV.fetch("PRIVACY_CONTACT_EMAIL", "privasi@volunteerhub.local") %>.</p>
+  <h2>Contact</h2>
+  <p>Send questions about privacy to <%= mail_to ENV.fetch("PRIVACY_CONTACT_EMAIL", "privacy@volunteermatch.local") %>.</p>
 </article>

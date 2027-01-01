@@ -1,26 +1,26 @@
 <section class="panel">
-  <h2>Pendaftaran relawan</h2>
+  <h2>Volunteer sign-up</h2>
 
   <% if @event_registration&.persisted? %>
     <div class="application-card">
       <div class="application-card__header">
-        <strong>Status pendaftaran Anda</strong>
+        <strong>Your sign-up</strong>
         <%= status_badge(@event_registration) %>
       </div>
-      <p><strong>Motivasi:</strong> <%= @event_registration.motivation %></p>
+      <p><strong>Why you signed up:</strong> <%= @event_registration.motivation %></p>
       <% if @event_registration.attended? %>
-        <p>✓ Anda tercatat hadir. Terima kasih sudah turun langsung!</p>
+        <p>✓ Your attendance is recorded. Thank you for showing up!</p>
       <% end %>
 
       <% if @event.cancelled? %>
         <div class="empty-state">
-          <h3>Kegiatan dibatalkan</h3>
-          <p>Penyelenggara telah membatalkan kegiatan ini. Terima kasih atas kesediaan Anda.</p>
+          <h3>Event cancelled</h3>
+          <p>The organizer cancelled this event. Thank you for offering to help.</p>
         </div>
       <% end %>
 
       <% if @event_registration.cancellable? %>
-        <%= button_to "Batalkan pendaftaran",
+        <%= button_to "Cancel sign-up",
                       cancel_volunteer_event_event_registration_path(
                         @event,
                         @event_registration
@@ -29,29 +29,29 @@
                       class: "button--danger",
                       form: {
                         data: {
-                          turbo_confirm: "Yakin ingin membatalkan pendaftaran?"
+                          turbo_confirm: "Cancel your sign-up for this event?"
                         }
                       } %>
       <% end %>
     </div>
   <% elsif @event.cancelled? %>
-    <p>Penyelenggara telah membatalkan kegiatan ini.</p>
+    <p>The organizer cancelled this event.</p>
   <% elsif !@event.registration_open? %>
-    <p>Pendaftaran ditutup karena kapasitas penuh atau batas pendaftaran telah berakhir.</p>
-    <%= link_to "Cari kegiatan lain", volunteer_events_path, class: "button button--block" %>
+    <p>Sign-ups are closed: the event is full or the deadline has passed.</p>
+    <%= link_to "Find another event", volunteer_events_path, class: "button button--block" %>
   <% elsif logged_in? %>
     <%= form_with model: [@event, @event_registration], class: "form-stack" do |form| %>
       <div class="field">
-        <%= form.label :motivation, "Alasan ingin mengikuti kegiatan" %>
+        <%= form.label :motivation, "Why do you want to join?" %>
         <%= form.text_area :motivation,
                            required: true,
                            maxlength: 1_000,
-                           placeholder: "Ceritakan motivasi dan kontribusi yang ingin Anda berikan" %>
+                           placeholder: "Tell the organizer what brings you here and how you'd like to help" %>
       </div>
-      <%= form.submit "Daftar sebagai relawan" %>
+      <%= form.submit "Sign up as a volunteer" %>
     <% end %>
   <% else %>
-    <p>Masuk sebagai relawan untuk mengirim pendaftaran.</p>
-    <%= link_to "Masuk untuk mendaftar", login_path, class: "button button--block" %>
+    <p>Log in as a volunteer to sign up.</p>
+    <%= link_to "Log in to sign up", login_path, class: "button button--block" %>
   <% end %>
 </section>

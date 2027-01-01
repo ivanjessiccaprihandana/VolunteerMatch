@@ -5,7 +5,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get new_user_url
 
     assert_response :success
-    assert_select "h1", "Buat Akun VolunteerHub"
+    assert_select "h1", "Join VolunteerMatch"
     assert_select "form[action=?][method=?]", users_path, "post"
   end
 
@@ -26,7 +26,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     user = User.order(:created_at).last
 
     assert_redirected_to login_url
-    assert_match "tautan konfirmasi", flash[:notice]
+    assert_match "confirmation link", flash[:notice]
     assert_equal "new@example.com", user.email
     assert user.volunteer?
     assert user.authenticate("password123")

@@ -1,0 +1,79 @@
+<%# Without JavaScript the two triggers are plain links to the event list. %>
+<header class="site-header <%= "site-header--overlay" if overlay %>" data-controller="site-header"
+        data-action="keydown.esc@window->site-header#escape pointerdown@window->site-header#closeOutside turbo:before-cache@document->site-header#close">
+  <nav class="site-nav container" aria-label="Main navigation">
+    <%= link_to(logged_in? ? dashboard_path : root_path, class: "brand") { render "shared/logo" } %>
+
+    <div class="nav-links" data-site-header-target="links" data-action="pointerleave->site-header#restSmile pointerover->site-header#smile focusin->site-header#smile">
+      <%= link_to volunteer_events_path, class: "nav-link", aria: { expanded: false, controls: "menu-events" }, data: { site_header_target: "trigger", action: "site-header#toggle" } do %>Events <%= icon "chevron-right", css: "icon nav-link__arrow" %><% end %>
+      <% if logged_in? %>
+        <%= link_to "Admin", admin_root_path, class: "nav-link" if current_user.admin? %>
+        <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
+        <%= link_to "Profile", profile_path, class: "nav-link" unless current_user.admin? %>
+      <% else %>
+        <%= link_to "Your impact", root_path(anchor: "impact"), class: "nav-link" %>
+        <%= link_to "For organizations", root_path(anchor: "organizations"), class: "nav-link" %>
+      <% end %>
+      <%= link_to volunteer_events_path, class: "nav-link", aria: { expanded: false, controls: "menu-search" }, data: { site_header_target: "trigger", action: "site-header#toggle" } do %><%= icon "search" %> Search<% end %>
+      <% if logged_in? %>
+        <%= button_to "Log out", logout_path, method: :delete, class: "nav-link" %>
+      <% else %>
+        <%= link_to "Log in", login_path, class: "nav-link" %>
+      <% end %>
+      <span class="nav-smile" data-site-header-target="smile"></span>
+    </div>
+
+    <%= link_to "Sign up", new_user_path, class: "button button--small" unless logged_in? %>
+    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu-phone" data-site-header-target="trigger" data-action="site-header#toggle"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="drawer" id="menu-events" data-site-header-target="drawer">
+    <div class="drawer__events container">
+      <% next_events = VolunteerEvent.next_by_issue %>
+      <ul>
+        <% VolunteerEvent::ISSUES.each do |issue| %>
+          <li><%= link_to volunteer_events_path(category: issue), data: { site_header_target: "issue", action: "pointerenter->site-header#preview focus->site-header#preview" } do %>
+            <%= issue_label(issue) %> <small><%= next_events[issue] ? "#{next_events[issue].issue_count} upcoming" : "None yet" %></small>
+          <% end %></li>
+        <% end %>
+        <li><%= link_to "All events", volunteer_events_path %></li>
+      </ul>
+      <div class="previews">
+        <% VolunteerEvent::ISSUES.each_with_index do |issue, index| %>
+          <% event = next_events[issue] %>
+          <figure class="<%= "is-active" if index.zero? %>" data-site-header-target="preview">
+            <%= category_photo_tag issue, sizes: "50vw", loading: "lazy" %>
+            <figcaption>
+              <% if event %><strong><%= event.title %></strong><%= l event.starts_at, format: "%A, %-d %B" %> in <%= event.location %><% else %><%= issue_blurb(issue) %><% end %>
+            </figcaption>
+          </figure>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="menu-search" data-site-header-target="drawer">
+    <div class="drawer__search container">
+      <%= form_with url: search_path, method: :get, data: { controller: "auto-submit", turbo_frame: "search-results" } do |form| %>
+        <%= form.search_field :query, id: "menu_query", placeholder: "Search events or places", autocomplete: "off", aria: { label: "Search events or places" }, data: { action: "input->auto-submit#submit" } %>
+      <% end %>
+      <%= turbo_frame_tag "search-results", target: "_top", aria: { live: "polite" } %>
+    </div>
+  </div>
+
+  <div class="drawer drawer--phone" id="menu-phone" data-site-header-target="drawer">
+    <div class="drawer__phone container">
+      <%= link_to "All events", volunteer_events_path %>
+      <% if logged_in? %>
+        <%= link_to "Admin", admin_root_path if current_user.admin? %>
+        <%= link_to "Dashboard", dashboard_path %>
+        <%= link_to "Profile", profile_path unless current_user.admin? %>
+        <%= button_to "Log out", logout_path, method: :delete %>
+      <% else %>
+        <%= link_to "Your impact", root_path(anchor: "impact"), data: { action: "site-header#close" } %>
+        <%= link_to "For organizations", root_path(anchor: "organizations"), data: { action: "site-header#close" } %>
+        <%= link_to "Log in", login_path %>
+      <% end %>
+    </div>
+  </div>
+</header>

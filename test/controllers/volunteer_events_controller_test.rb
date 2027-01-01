@@ -119,8 +119,8 @@ class VolunteerEventsControllerTest < ActionDispatch::IntegrationTest
 
     get volunteer_event_url(event)
 
-    assert_match "Pendaftaran ditutup", response.body
-    assert_select "a[href=?]", login_path, text: "Masuk untuk mendaftar", count: 0
+    assert_match "Sign-ups are closed", response.body
+    assert_select "a[href=?]", login_path, text: "Log in to sign up", count: 0
   end
 
   test "organization can create an event" do
@@ -190,6 +190,7 @@ class VolunteerEventsControllerTest < ActionDispatch::IntegrationTest
       description: "Menanam pohon bersama warga sekitar.",
       category: "Hutan",
       location: "Bandung",
+      province: "West Java",
       starts_at: 10.days.from_now.change(usec: 0),
       ends_at: 10.days.from_now.change(usec: 0) + 3.hours,
       registration_deadline: 8.days.from_now.change(usec: 0),

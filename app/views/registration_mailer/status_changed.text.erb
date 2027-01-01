@@ -1,10 +1,10 @@
-Halo <%= @volunteer.name %>,
+Hello <%= @volunteer.name %>,
 
 <% if @registration.accepted? -%>
-Selamat! Pendaftaran Anda untuk "<%= @event.title %>" telah DITERIMA.
-Kegiatan dimulai <%= l @event.starts_at, format: :long %> di <%= @event.location %>.
+Good news: your sign-up for "<%= @event.title %>" was APPROVED.
+It starts on <%= l @event.starts_at, format: :long %> WIB in <%= @event.location %>.
 <% else -%>
-Mohon maaf, pendaftaran Anda untuk "<%= @event.title %>" belum dapat diterima kali ini.
+The organizer couldn't approve your sign-up for "<%= @event.title %>" this time.
 <% end -%>
 
-Lihat kegiatan: <%= @event_url %>
+View event: <%= @event_url %>

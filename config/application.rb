@@ -19,10 +19,6 @@ module VolunteerMatch
     # Values are still stored as UTC in the database.
     config.time_zone = "Asia/Jakarta"
 
-    # The interface is written in Indonesian.
-    config.i18n.available_locales = %i[id en]
-    config.i18n.default_locale = :id
-
     config.active_record.default_timezone = :utc
 
     # shortcut: the browser shrinks event photos before upload, so there is one

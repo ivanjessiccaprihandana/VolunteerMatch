@@ -15,7 +15,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get login_url
 
     assert_response :success
-    assert_select "h1", "Masuk ke VolunteerHub"
+    assert_select "h1", "Log in to VolunteerMatch"
     assert_select "form[action=?][method=?]", login_path, "post"
   end
 
@@ -32,7 +32,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "h1", "Halo, Session Test"
+    assert_select "h1", "Hello, Session Test"
   end
 
   test "rejects invalid credentials" do
@@ -44,14 +44,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_entity
-    assert_select "[role=alert]", "Email atau password salah."
+    assert_select "[role=alert]", "Wrong email or password."
   end
 
   test "requires login to view the dashboard" do
     get dashboard_url
 
     assert_redirected_to login_url
-    assert_equal "Silakan masuk terlebih dahulu.", flash[:alert]
+    assert_equal "Please log in first.", flash[:alert]
   end
 
   test "logs out the current user" do
@@ -65,7 +65,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     delete logout_url
 
     assert_redirected_to login_url
-    assert_equal "Anda telah keluar.", flash[:notice]
+    assert_equal "You're logged out.", flash[:notice]
 
     get dashboard_url
     assert_redirected_to login_url

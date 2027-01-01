@@ -22,14 +22,14 @@ class RegistrationMailerTest < ActionMailer::TestCase
     mail = RegistrationMailer.with(registration: @registration).status_changed
 
     assert_equal [ "sari@example.com" ], mail.to
-    assert_match "DITERIMA", mail.text_part.body.to_s
+    assert_match "APPROVED", mail.text_part.body.to_s
   end
 
   test "event cancellation goes to the volunteer" do
     mail = RegistrationMailer.with(registration: @registration).event_cancelled
 
     assert_equal [ "sari@example.com" ], mail.to
-    assert_match "dibatalkan", mail.subject.downcase
+    assert_match "cancelled", mail.subject.downcase
   end
 
   test "volunteer cancellation goes to the organization" do

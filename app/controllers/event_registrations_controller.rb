@@ -11,30 +11,30 @@ class EventRegistrationsController < ApplicationController
     registration.volunteer = current_user
 
     if registration.save
-      redirect_to @event, notice: "Pendaftaran berhasil dikirim."
+      redirect_to @event, notice: "Sign-up sent. The organizer will review it."
     else
       redirect_to @event, alert: registration.errors.full_messages.to_sentence
     end
   rescue ActiveRecord::RecordNotUnique
     # Two submits raced past the validation; the unique index caught it.
-    redirect_to @event, alert: "Anda sudah terdaftar pada kegiatan ini."
+    redirect_to @event, alert: "You have already signed up for this event."
   end
 
   def accept
-    decide(:accepted, "Pendaftar berhasil diterima.")
+    decide(:accepted, "Volunteer approved.")
   end
 
   def reject
-    decide(:rejected, "Pendaftar berhasil ditolak.")
+    decide(:rejected, "Volunteer declined.")
   end
 
   def cancel
     unless @registration.cancellable?
-      redirect_to @event, alert: "Pendaftaran ini tidak dapat dibatalkan."
+      redirect_to @event, alert: "This sign-up can't be cancelled."
       return
     end
 
-    update_status(:cancelled, "Pendaftaran berhasil dibatalkan.")
+    update_status(:cancelled, "Sign-up cancelled.")
   end
 
   # The organizer marks who actually showed up, after the event started.
@@ -42,7 +42,7 @@ class EventRegistrationsController < ApplicationController
     attended = ActiveModel::Type::Boolean.new.cast(params[:attended])
 
     if @registration.update(attended_at: (Time.current if attended))
-      redirect_to @event, notice: attended ? "Kehadiran #{@registration.volunteer.name} dicatat." : "Tanda hadir dihapus."
+      redirect_to @event, notice: attended ? "Attendance recorded for #{@registration.volunteer.name}." : "Attendance removed."
     else
       redirect_to @event, alert: @registration.errors.full_messages.to_sentence
     end
@@ -61,13 +61,13 @@ class EventRegistrationsController < ApplicationController
   def require_event_owner
     return if @event.organization == current_user
 
-    redirect_to @event, alert: "Anda tidak berhak mengelola pendaftar kegiatan ini."
+    redirect_to @event, alert: "You can't manage sign-ups for this event."
   end
 
   def require_registration_owner
     return if @registration.volunteer == current_user
 
-    redirect_to @event, alert: "Anda tidak berhak membatalkan pendaftaran ini."
+    redirect_to @event, alert: "You can't cancel this sign-up."
   end
 
   def registration_params
@@ -76,12 +76,12 @@ class EventRegistrationsController < ApplicationController
 
   def decide(status, success_message)
     if @event.cancelled? || @event.started?
-      redirect_to @event, alert: "Kegiatan ini sudah dibatalkan atau sudah dimulai."
+      redirect_to @event, alert: "This event was cancelled or has already started."
       return
     end
 
     unless @registration.pending?
-      redirect_to @event, alert: "Pendaftaran ini sudah diproses."
+      redirect_to @event, alert: "This sign-up has already been handled."
       return
     end
 

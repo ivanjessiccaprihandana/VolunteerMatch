@@ -1,33 +1,104 @@
-# Files in the config/locales directory are used for internationalization
-# and are automatically loaded by Rails. If you want to use locales other
-# than English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# The following keys must be escaped otherwise they will not be retrieved by
-# the default I18n backend:
-#
-# true, false, on, off, yes, no
-#
-# Instead, surround them with single quotes.
-#
-# en:
-#   "true": "foo"
-#
-# To learn more, please read the Rails Internationalization guide
-# available at https://guides.rubyonrails.org/i18n.html.
-
+# Labels and validation messages for models. Generic messages, dates and
+# numbers come from Rails itself.
 en:
-  hello: "Hello world"
+  # Keyed by the category stored with each event (VolunteerEvent::ISSUES),
+  # plus the categories of events from before the five causes.
+  issues:
+    Gunung: Mountains
+    Pantai dan laut: Coast and sea
+    Hutan: Forests
+    Satwa: Wildlife
+    Sampah: Waste
+    Lingkungan: Environment
+    Pendidikan: Education
+    Kesehatan: Health
+    Sosial: Community
+    Bencana: Disaster relief
+    Hewan: Animals
+    Lainnya: Other
+  activerecord:
+    models:
+      user: User
+      volunteer_event: Event
+      event_registration: Sign-up
+      volunteer_profile: Volunteer profile
+      organization_profile: Organization profile
+    attributes:
+      user:
+        role: Account type
+      volunteer_event:
+        title: Event name
+        category: Cause
+        location: City or place
+        capacity: Volunteer spots
+        photo: Event photo
+        starts_at: Start time
+        ends_at: End time
+        registration_deadline: Sign-up deadline
+      event_registration:
+        volunteer_id: Volunteer
+        volunteer_event: Event
+        attended_at: Attendance
+      volunteer_profile:
+        phone: Phone number
+      organization_profile:
+        phone: Phone number
+    enums:
+      user:
+        role:
+          volunteer: Volunteer
+          organization: Organization
+          admin: Admin
+      volunteer_event:
+        status:
+          draft: Draft
+          published: Published
+          closed: Closed
+          cancelled: Cancelled
+      event_registration:
+        status:
+          pending: Pending
+          accepted: Approved
+          rejected: Declined
+          cancelled: Cancelled
+    errors:
+      models:
+        volunteer_event:
+          attributes:
+            organization:
+              must_be_organization: must be an organization account
+            province:
+              inclusion: must be chosen from the list
+            status:
+              organization_not_verified: >-
+                can't be Published until an admin has verified your organization.
+                Save the event as a draft for now
+              draft_with_registrations: >-
+                can't go back to Draft because people have already signed up.
+                Choose Closed or Cancelled instead
+              cancellation_final: >-
+                can't change because the event was cancelled and volunteers have been told.
+                Create a new event to reschedule it
+            photo:
+              not_an_image: must be a JPG, PNG or WebP file
+              too_big: is too large. The limit is 2 MB
+            starts_at:
+              must_be_in_future: must be in the future
+            ends_at:
+              must_be_after_start: must be after the start time
+            registration_deadline:
+              must_be_before_start: must be before the start time
+            capacity:
+              below_accepted: can't be lower than the number of volunteers already approved (%{count})
+        event_registration:
+          attributes:
+            volunteer:
+              must_be_volunteer: must be a volunteer account
+            volunteer_id:
+              already_registered: has already signed up for this event
+            volunteer_event:
+              not_accepting_registrations: is not taking sign-ups
+            status:
+              capacity_full: can't be Approved because the event is full
+            attended_at:
+              not_allowed_yet: can only be recorded for approved volunteers, once the event has started

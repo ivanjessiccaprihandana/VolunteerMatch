@@ -1,17 +1,17 @@
-<% content_for :title, "Verifikasi organisasi" %>
+<% content_for :title, "Verify organizations" %>
 
 <header class="page-header">
   <div class="page-header__copy">
-    <h1>Verifikasi organisasi</h1>
+    <h1>Verify organizations</h1>
     <p class="lead">
-      Hanya organisasi terverifikasi yang dapat mempublikasikan kegiatan. Periksa nama,
-      website, dan kontak sebelum memverifikasi.
+      Only verified organizations can publish events. Check the name, website and
+      contact details before you verify one.
     </p>
   </div>
 </header>
 
-<nav class="tabs" aria-label="Filter organisasi">
-  <% { "pending" => "Menunggu verifikasi", "verified" => "Terverifikasi", "all" => "Semua" }.each do |key, label| %>
+<nav class="tabs" aria-label="Filter organizations">
+  <% { "pending" => "Waiting", "verified" => "Verified", "all" => "All" }.each do |key, label| %>
     <%= link_to label,
                 admin_organizations_path(filter: key),
                 class: "button #{'button--secondary' unless @filter == key}",
@@ -27,13 +27,13 @@
         <div>
           <h3><%= profile&.organization_name.presence || organization.name %></h3>
           <p class="text-muted">
-            Akun: <%= organization.name %> · <%= mail_to organization.email %>
-            · daftar <%= l organization.created_at.to_date, format: :long %>
-            <% unless organization.email_confirmed? %>· <strong>email belum dikonfirmasi</strong><% end %>
+            Account: <%= organization.name %> · <%= mail_to organization.email %>
+            · joined <%= l organization.created_at.to_date, format: :long %>
+            <% unless organization.email_confirmed? %>· <strong>email not confirmed</strong><% end %>
           </p>
           <% if profile %>
             <p class="text-muted">
-              <%= [profile.city, profile.phone].compact_blank.join(" · ").presence || "Kota dan telepon belum diisi" %>
+              <%= [profile.city, profile.phone].compact_blank.join(" · ").presence || "No city or phone number yet" %>
               <% if profile.website.present? %>
                 · <%= link_to profile.website, profile.website, rel: "noopener nofollow", target: "_blank" %>
               <% end %>
@@ -42,20 +42,20 @@
               <p><%= truncate(profile.description, length: 240) %></p>
             <% end %>
           <% else %>
-            <p class="text-muted">Profil organisasi belum dilengkapi.</p>
+            <p class="text-muted">This organization hasn't completed its profile.</p>
           <% end %>
         </div>
 
         <div class="actions">
           <% if profile&.verified? %>
-            <span class="badge">✓ Terverifikasi</span>
-            <%= button_to "Cabut verifikasi",
+            <span class="badge">✓ Verified</span>
+            <%= button_to "Remove verification",
                           admin_organization_path(organization, verified: false, filter: @filter),
                           method: :patch,
                           class: "button--danger",
-                          form: { data: { turbo_confirm: "Cabut verifikasi organisasi ini?" } } %>
+                          form: { data: { turbo_confirm: "Remove this organization's verification?" } } %>
           <% elsif profile %>
-            <%= button_to "Verifikasi",
+            <%= button_to "Verify",
                           admin_organization_path(organization, verified: true, filter: @filter),
                           method: :patch %>
           <% end %>
@@ -65,7 +65,7 @@
   </ul>
 <% else %>
   <div class="empty-state">
-    <h3>Tidak ada organisasi</h3>
-    <p>Tidak ada organisasi pada filter ini.</p>
+    <h3>No organizations</h3>
+    <p>No organization matches this filter.</p>
   </div>
 <% end %>

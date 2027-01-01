@@ -1,13 +1,13 @@
-<p>Halo <%= @volunteer.name %>,</p>
-<p>Pengingat: Anda terdaftar sebagai relawan untuk <strong><%= @event.title %></strong>.</p>
+<p>Hello <%= @volunteer.name %>,</p>
+<p>A reminder: you're volunteering at <strong><%= @event.title %></strong>.</p>
 <p>
-  <strong>Waktu:</strong> <%= l @event.starts_at, format: :long %> – <%= l @event.ends_at, format: "%H.%M" %> WIB<br>
-  <strong>Lokasi:</strong> <%= @event.location %>
-  <% if @event.meeting_point.present? %><br><strong>Titik kumpul:</strong> <%= @event.meeting_point %><% end %>
+  <strong>When:</strong> <%= l @event.starts_at, format: :long %> – <%= l @event.ends_at, format: "%H:%M" %> WIB<br>
+  <strong>Place:</strong> <%= @event.location %>
+  <% if @event.meeting_point.present? %><br><strong>Meeting point:</strong> <%= @event.meeting_point %><% end %>
 </p>
 <% if @event.what_to_bring.present? %>
-  <p><strong>Yang perlu dibawa:</strong></p>
+  <p><strong>What to bring:</strong></p>
   <%= simple_format @event.what_to_bring %>
 <% end %>
-<p>Jika berhalangan hadir, mohon batalkan pendaftaran agar tempat Anda bisa diisi relawan lain.</p>
-<p><a href="<%= @event_url %>" style="display:inline-block;background:#14508c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">Lihat kegiatan</a></p>
+<p>If you can't make it, please cancel so someone else can take your spot.</p>
+<p><a href="<%= @event_url %>" style="display:inline-block;background:#14508c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">View event</a></p>

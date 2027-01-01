@@ -1,5 +1,5 @@
 <section>
-  <h2>Kegiatan Anda</h2>
+  <h2>Your events</h2>
 
   <% if @owned_events.any? %>
     <ul class="list-clean">
@@ -12,7 +12,7 @@
           </div>
           <span class="actions">
             <% if waiting.positive? %>
-              <strong><%= waiting %> pendaftar menunggu jawaban</strong>
+              <strong><%= pluralize(waiting, "sign-up") %> waiting for your answer</strong>
             <% end %>
             <%= status_badge(event) %>
           </span>
@@ -21,9 +21,9 @@
     </ul>
   <% else %>
     <div class="empty-state">
-      <h3>Belum ada kegiatan</h3>
-      <p>Pasang kegiatan pertama organisasi Anda, lalu pilih relawannya.</p>
-      <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button" %>
+      <h3>No events yet</h3>
+      <p>Post your organization's first event, then choose your volunteers.</p>
+      <%= link_to "Create an event", new_volunteer_event_path, class: "button" %>
     </div>
   <% end %>
 </section>

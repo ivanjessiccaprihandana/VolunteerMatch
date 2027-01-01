@@ -1,6 +1,6 @@
 <%# The title is the only link (a clean name for screen readers); its ::after covers the card. %>
 <article class="event-card">
-  <div class="event-card__photo leaf">
+  <div class="event-card__photo photo-frame">
     <%= event_photo_tag event, sizes: "(max-width: 620px) 60vw, 33vw", loading: "lazy" %>
   </div>
   <time class="event-card__date" datetime="<%= event.starts_at.to_date.iso8601 %>">
@@ -8,11 +8,11 @@
     <%= l event.starts_at, format: "%B" %>
   </time>
   <h3 class="event-card__title"><%= link_to event.title, event, class: "event-card__link" %></h3>
-  <p><%= l event.starts_at, format: "%A, %H.%M" %> WIB di <%= event.location %></p>
+  <p><%= l event.starts_at, format: "%A, %H:%M" %> WIB in <%= event.location %></p>
   <p class="event-card__org">
     <%= event.organization.display_name %>
     <% if event.organization.verified_organization? %>
-      <span class="event-card__verified" title="Organisasi terverifikasi"><%= icon "badge-check" %><span class="visually-hidden">Terverifikasi</span></span>
+      <span class="event-card__verified" title="Verified organization"><%= icon "badge-check" %><span class="visually-hidden">Verified</span></span>
     <% end %>
   </p>
   <p class="event-card__places">

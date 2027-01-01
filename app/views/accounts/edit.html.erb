@@ -1,35 +1,39 @@
-<% content_for :title, "Hapus akun" %>
+<% content_for :title, "Delete account" %>
 
 <section class="auth-card auth-card--narrow card">
-  <h1>Hapus akun</h1>
-  <p class="text-muted">Tindakan ini permanen dan tidak bisa dibatalkan. Yang akan dihapus:</p>
+  <h1>Delete account</h1>
+  <p class="text-muted">This is permanent and can't be undone. We will delete:</p>
   <ul class="text-muted">
-    <li>akun dan profil Anda;</li>
+    <li>your account and profile;</li>
     <% if current_user.organization? %>
-      <li>semua kegiatan yang Anda buat beserta data pendaftarnya.</li>
+      <li>every event you created, with its sign-ups.</li>
     <% else %>
-      <li>seluruh riwayat pendaftaran kegiatan Anda.</li>
+      <li>your full sign-up history.</li>
     <% end %>
   </ul>
 
   <% unless current_user.deletable? %>
     <p class="flash flash--alert">
-      Anda masih memiliki kegiatan mendatang dengan relawan aktif. Ubah statusnya menjadi
-      <strong>Dibatalkan</strong> terlebih dahulu agar relawan diberi tahu.
+      <% if current_user.organization? %>
+        You still have upcoming events with active volunteers. Set them to
+        <strong>Cancelled</strong> first, so the volunteers are told.
+      <% else %>
+        You're still signed up for an upcoming event. Cancel that sign-up first.
+      <% end %>
     </p>
   <% end %>
 
   <%= form_with url: account_path,
                 method: :delete,
                 class: "form-stack",
-                data: { turbo_confirm: "Yakin ingin menghapus akun secara permanen?" } do |form| %>
+                data: { turbo_confirm: "Delete your account permanently?" } do |form| %>
     <div class="field">
-      <%= form.label :password, "Masukkan password untuk konfirmasi" %>
+      <%= form.label :password, "Enter your password to confirm" %>
       <%= form.password_field :password, autocomplete: "current-password", required: true %>
     </div>
 
-    <%= form.submit "Hapus akun permanen", class: "button--block button--danger" %>
+    <%= form.submit "Delete account permanently", class: "button--block button--danger" %>
   <% end %>
 
-  <p class="form-footer"><%= link_to "Batal", profile_path %></p>
+  <p class="form-footer"><%= link_to "Cancel", profile_path %></p>
 </section>

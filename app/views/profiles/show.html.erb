@@ -1,38 +1,38 @@
-<% content_for :title, "Profil" %>
+<% content_for :title, "Profile" %>
 
 <header class="page-header">
   <div class="page-header__copy">
-    <h1>Profil <%= current_user.organization? ? "Organisasi" : "Relawan" %></h1>
-    <p class="lead">Lengkapi informasi agar kolaborasi menjadi lebih mudah.</p>
+    <h1><%= role_label(current_user) %> profile</h1>
+    <p class="lead">Fill in your details to make working together easier.</p>
   </div>
   <div class="actions">
-    <%= link_to "Kembali", dashboard_path, class: "button button--secondary" %>
-    <%= link_to "Edit profil", edit_profile_path, class: "button" %>
+    <%= link_to "Back", dashboard_path, class: "button button--secondary" %>
+    <%= link_to "Edit profile", edit_profile_path, class: "button" %>
   </div>
 </header>
 
 <section class="panel">
   <% if current_user.volunteer? %>
     <dl class="info-grid">
-      <div><dt>Nama</dt><dd><%= current_user.name %></dd></div>
-      <div><dt>Kota</dt><dd><%= @profile.city.presence || "Belum diisi" %></dd></div>
-      <div><dt>Telepon</dt><dd><%= @profile.phone.presence || "Belum diisi" %></dd></div>
-      <div><dt>Keahlian</dt><dd><%= @profile.skills.presence || "Belum diisi" %></dd></div>
-      <div><dt>Ketersediaan</dt><dd><%= @profile.availability.presence || "Belum diisi" %></dd></div>
-      <div><dt>Bio</dt><dd><%= @profile.bio.presence || "Belum diisi" %></dd></div>
+      <div><dt>Name</dt><dd><%= current_user.name %></dd></div>
+      <div><dt>City</dt><dd><%= @profile.city.presence || "Not filled in" %></dd></div>
+      <div><dt>Phone</dt><dd><%= @profile.phone.presence || "Not filled in" %></dd></div>
+      <div><dt>Skills</dt><dd><%= @profile.skills.presence || "Not filled in" %></dd></div>
+      <div><dt>Availability</dt><dd><%= @profile.availability.presence || "Not filled in" %></dd></div>
+      <div><dt>Bio</dt><dd><%= @profile.bio.presence || "Not filled in" %></dd></div>
     </dl>
   <% else %>
     <dl class="info-grid">
-      <div><dt>Nama organisasi</dt><dd><%= @profile.organization_name.presence || "Belum diisi" %></dd></div>
-      <div><dt>Kota</dt><dd><%= @profile.city.presence || "Belum diisi" %></dd></div>
-      <div><dt>Telepon</dt><dd><%= @profile.phone.presence || "Belum diisi" %></dd></div>
-      <div><dt>Website</dt><dd><%= @profile.website.present? ? link_to(@profile.website, @profile.website, rel: "noopener nofollow", target: "_blank") : "Belum diisi" %></dd></div>
-      <div><dt>Deskripsi</dt><dd><%= @profile.description.presence || "Belum diisi" %></dd></div>
+      <div><dt>Organization name</dt><dd><%= @profile.organization_name.presence || "Not filled in" %></dd></div>
+      <div><dt>City</dt><dd><%= @profile.city.presence || "Not filled in" %></dd></div>
+      <div><dt>Phone</dt><dd><%= @profile.phone.presence || "Not filled in" %></dd></div>
+      <div><dt>Website</dt><dd><%= @profile.website.present? ? link_to(@profile.website, @profile.website, rel: "noopener nofollow", target: "_blank") : "Not filled in" %></dd></div>
+      <div><dt>Description</dt><dd><%= @profile.description.presence || "Not filled in" %></dd></div>
       <div>
-        <dt>Status verifikasi</dt>
+        <dt>Verification</dt>
         <dd>
           <span class="badge <%= "badge--pending" unless @profile.verified? %>">
-            <%= @profile.verified? ? "Terverifikasi" : "Belum terverifikasi" %>
+            <%= @profile.verified? ? "Verified" : "Not verified yet" %>
           </span>
         </dd>
       </div>
@@ -41,7 +41,7 @@
 </section>
 
 <section class="panel panel--danger">
-  <h2>Hapus akun</h2>
-  <p class="text-muted">Hapus akun beserta profil dan riwayat pendaftaran Anda secara permanen.</p>
-  <%= link_to "Hapus akun saya", edit_account_path, class: "button button--danger" %>
+  <h2>Delete account</h2>
+  <p class="text-muted">Permanently delete your account, profile and sign-up history.</p>
+  <%= link_to "Delete my account", edit_account_path, class: "button button--danger" %>
 </section>

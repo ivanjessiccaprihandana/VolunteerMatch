@@ -13,20 +13,20 @@ class SessionsController < ApplicationController
     )
 
     if user.nil?
-      flash.now[:alert] = "Email atau password salah."
+      flash.now[:alert] = "Wrong email or password."
       render :new, status: :unprocessable_entity
     elsif !user.email_confirmed?
       redirect_to new_email_confirmation_path(email: user.email),
-                  alert: "Email Anda belum dikonfirmasi. Cek kotak masuk Anda atau kirim ulang tautan konfirmasi."
+                  alert: "Your email isn't confirmed yet. Check your inbox or send the confirmation link again."
     else
       log_in(user)
-      redirect_to (user.admin? ? admin_root_path : dashboard_path), notice: "Berhasil masuk."
+      redirect_to (user.admin? ? admin_root_path : dashboard_path), notice: "You're logged in."
     end
   end
 
   def destroy
     reset_session
-    redirect_to login_path, notice: "Anda telah keluar."
+    redirect_to login_path, notice: "You're logged out."
   end
 
   private

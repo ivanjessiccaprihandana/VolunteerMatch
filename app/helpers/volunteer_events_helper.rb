@@ -17,7 +17,7 @@ module VolunteerEventsHelper
 
   def places_left(event)
     remaining = event.remaining_capacity
-    remaining.zero? ? "Kuota penuh" : "#{remaining} tempat tersisa"
+    remaining.zero? ? "Fully booked" : "#{pluralize(remaining, "spot")} left"
   end
 
   # Short note on when registration closes, shown at the foot of an event card.
@@ -25,11 +25,11 @@ module VolunteerEventsHelper
     deadline = event.registration_deadline
 
     if deadline.past?
-      "Pendaftaran sudah ditutup"
+      "Sign-ups have closed"
     elsif deadline.to_date == Date.current
-      "Pendaftaran ditutup hari ini"
+      "Sign-ups close today"
     else
-      "Daftar sampai #{l(deadline, format: "%-d %b")}"
+      "Sign up by #{l(deadline, format: "%-d %b")}"
     end
   end
 
@@ -44,9 +44,9 @@ module VolunteerEventsHelper
 
     summary =
       if remaining.zero?
-        "Kuota relawan penuh"
+        "Fully booked"
       else
-        "#{remaining} dari #{event.capacity} tempat masih tersedia"
+        "#{remaining} of #{event.capacity} spots left"
       end
 
     tag.div(class: [ "slot-meter", ("slot-meter--full" if remaining.zero?) ]) do

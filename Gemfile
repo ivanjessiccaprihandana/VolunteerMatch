@@ -20,9 +20,6 @@ gem "solid_queue", "~> 1.2"
 # Password hashing for has_secure_password
 gem "bcrypt", "~> 3.1.7"
 
-# Indonesian translations for validation messages, dates, and numbers
-gem "rails-i18n", "~> 8.0"
-
 # Error monitoring. Only active when SENTRY_DSN is set.
 gem "sentry-ruby"
 gem "sentry-rails"

@@ -18,7 +18,7 @@ class VolunteerEventPhotoTest < ActiveSupport::TestCase
     fake = { io: StringIO.new("<script>alert(1)</script>"), filename: "foto.jpg", content_type: "image/jpeg" }
 
     assert_not @event.update(photo: fake)
-    assert_includes @event.errors[:photo], "harus berupa file JPG, PNG, atau WebP"
+    assert_includes @event.errors[:photo], "must be a JPG, PNG or WebP file"
     assert_not @event.photo_stored?
   end
 
@@ -26,7 +26,7 @@ class VolunteerEventPhotoTest < ActiveSupport::TestCase
     big = File.binread(PHOTO_FILE) + ("0" * VolunteerEvent::PHOTO_MAX_BYTES)
 
     assert_not @event.update(photo: { io: StringIO.new(big), filename: "besar.jpg" })
-    assert_includes @event.errors[:photo], "terlalu besar. Maksimal 2 MB"
+    assert_includes @event.errors[:photo], "is too large. The limit is 2 MB"
   end
 
   test "a new photo alone sends no email, but a new time saved with it does" do

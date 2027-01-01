@@ -9,7 +9,7 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     get new_password_reset_url
 
     assert_response :success
-    assert_select "h1", "Lupa password"
+    assert_select "h1", "Forgot your password?"
   end
 
   test "requesting a reset emails a known user" do
@@ -26,7 +26,7 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to login_url
-    assert_match "Jika email tersebut terdaftar", flash[:notice]
+    assert_match "If that email has an account", flash[:notice]
   end
 
   test "valid token sets a new password" do

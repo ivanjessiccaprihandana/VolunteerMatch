@@ -1,9 +1,11 @@
+<% content_for :title, "Edit event" %>
+
 <header class="page-header">
   <div class="page-header__copy">
-    <h1>Edit Kegiatan Relawan</h1>
-    <p class="lead">Pastikan informasi kegiatan tetap akurat untuk relawan.</p>
+    <h1>Edit event</h1>
+    <p class="lead">Keep the details accurate, so volunteers know what to expect.</p>
   </div>
-  <%= link_to "Batal",
+  <%= link_to "Cancel",
               volunteer_event_path(@event),
               class: "button button--secondary" %>
 </header>

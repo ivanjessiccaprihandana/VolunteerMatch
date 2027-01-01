@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_140238) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -246,6 +246,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_140238) do
     t.text "what_to_bring"
     t.datetime "reminder_sent_at"
     t.string "photo_description"
+    t.string "province"
     t.index ["category"], name: "index_volunteer_events_on_category"
     t.index ["organization_id"], name: "index_volunteer_events_on_organization_id"
     t.index ["status", "starts_at"], name: "index_volunteer_events_on_status_and_starts_at"

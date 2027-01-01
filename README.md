@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="app/assets/images/brand/volunteerhub-logo.svg" alt="VolunteerHub" width="360">
+  <img src="app/assets/images/brand/volunteermatch-mark.svg" alt="" width="120">
 </p>
 
-# VolunteerHub
+# VolunteerMatch
 
 Aplikasi web Ruby on Rails yang mempertemukan relawan dengan organisasi
 penyelenggara kegiatan sosial. Organisasi yang telah diverifikasi admin
@@ -11,9 +11,8 @@ lewat email di setiap langkah.
 
 ![Screenshot](docs/screenshot.png)
 
-> Proyek ini awalnya bernama VolunteerMatch. Nama teknis di balik layar (modul
-> Ruby, nama database, dan variabel `VOLUNTEERMATCH_*`) sengaja tidak diubah
-> supaya konfigurasi yang sudah ada tetap berjalan.
+> Tampilan websitenya berbahasa Inggris. Isi kegiatan memakai bahasa yang ditulis
+> organisasinya.
 
 > Mau belajar Ruby dan Rails dari proyek ini? Baca
 > [docs/PANDUAN-BELAJAR.md](docs/PANDUAN-BELAJAR.md).
@@ -22,7 +21,7 @@ lewat email di setiap langkah.
 
 | Peran | Yang bisa dilakukan |
 |---|---|
-| Pengunjung | Menjelajah lima isu lingkungan dari beranda, melihat kegiatan terdekat, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
+| Pengunjung | Melihat kegiatan terdekat di peta Indonesia, menjelajah lima isu lingkungan, mencari kegiatan dari menu, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
 | Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, melihat kegiatan yang dihadiri dan jam kontribusi, menghapus akun |
 | Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, memasang foto kegiatan, mengisi titik kumpul dan barang yang perlu dibawa, menerima atau menolak pendaftar, mengubah jadwal atau membatalkan kegiatan (relawan diberi tahu otomatis), menandai relawan yang hadir |
 | Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi |
@@ -37,14 +36,17 @@ diterima).
 
 - Password 8 sampai 72 karakter. Email dinormalisasi ke huruf kecil dan harus unik.
 - Login hanya bisa dilakukan setelah email dikonfirmasi.
-- Kegiatan baru memilih satu dari lima isu: Gunung, Pantai dan laut, Hutan,
-  Satwa, atau Sampah. Kegiatan lama tetap menyimpan kategori lamanya, tetap
-  tampil di "Semua", dan bisa dipindahkan ke isu baru lewat tombol Edit.
+- Kegiatan baru memilih satu dari lima isu: Mountains, Coast and sea, Forests,
+  Wildlife, atau Waste. Di database isu disimpan dengan nama aslinya (Gunung dan
+  seterusnya), labelnya ada di `config/locales/en.yml`. Kegiatan lama tetap menyimpan kategori lamanya, tetap
+  tampil di "All causes", dan bisa dipindahkan ke isu baru lewat tombol Edit.
+- Kegiatan baru wajib memilih provinsi, supaya muncul di peta beranda. Kegiatan
+  lama tanpa provinsi tetap ada di daftar kegiatan.
 - Kegiatan baru harus dimulai di masa mendatang. Waktu selesai harus setelah
   waktu mulai, dan batas pendaftaran harus sebelum waktu mulai.
 - Semua waktu dimasukkan dan ditampilkan dalam **WIB (Asia/Jakarta)** dan
   disimpan sebagai UTC.
-- Kapasitas tidak bisa terlampaui, termasuk saat dua orang menekan "Terima"
+- Kapasitas tidak bisa terlampaui, termasuk saat dua orang menekan "Approve"
   bersamaan (row lock di database), dan tidak bisa diturunkan di bawah jumlah
   relawan yang sudah diterima.
 - Satu relawan hanya punya satu pendaftaran aktif per kegiatan. Setelah
@@ -65,7 +67,7 @@ diterima).
 
 Ruby 3.3 · Rails 8.1 · PostgreSQL · Puma · Solid Queue (antrean email) ·
 Hotwire (Turbo/Stimulus) · Sprockets · Minitest · RuboCop (gaya Rails) ·
-rails-i18n (Bahasa Indonesia) · Sentry (opsional) · Docker · GitHub Actions
+Sentry (opsional) · Docker · GitHub Actions
 
 ## Menjalankan di komputer lokal (Windows)
 
@@ -134,7 +136,7 @@ Isi `.env`. Penjelasan lengkap setiap variabel ada di
 | Variabel | Wajib | Keterangan |
 |---|---|---|
 | `SECRET_KEY_BASE` | ya | Buat dengan `bin/rails secret` |
-| `APP_HOST` | ya | Domain publik, misalnya `volunteerhub.example.org`. Dipakai untuk tautan email dan pemblokiran host lain |
+| `APP_HOST` | ya | Domain publik, misalnya `volunteermatch.example.org`. Dipakai untuk tautan email dan pemblokiran host lain |
 | `DATABASE_URL` / `POSTGRES_PASSWORD` | ya | Koneksi PostgreSQL |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | ya | Server SMTP (Brevo, Mailgun, SendGrid, SES, Gmail app password, dan sejenisnya) |
 | `MAIL_FROM` | ya | Alamat pengirim email |
@@ -247,16 +249,17 @@ app/models/
 app/mailers/              UserMailer, RegistrationMailer
 app/jobs/event_reminder_job.rb  pengingat kegiatan, berjalan setiap jam
 app/helpers/media_helper.rb  ikon, foto isu, dan kredit foto
-config/locales/id.yml     label dan pesan validasi Bahasa Indonesia
+config/locales/en.yml     label isu, status, dan pesan validasi
+config/provinces.yml      provinsi dan titiknya di peta
 config/photo_credits.yml  fotografer dan lisensi setiap foto
 lib/tasks/admin.rake      bin/rails admin:create
-public/404.html, 500.html halaman error statis berbahasa Indonesia
+public/404.html, 500.html halaman error statis
 ```
 
 ## Foto, video, ikon, dan huruf
 
 Foto dan video berasal dari Wikimedia Commons (CC BY dan CC BY-SA). Nama pembuat
-dan lisensinya tercantum di halaman `/kredit-foto`, yang dibuat dari
+dan lisensinya tercantum di halaman `/photo-credits`, yang dibuat dari
 [config/photo_credits.yml](config/photo_credits.yml). Setiap foto punya dua
 ukuran: `nama.jpg` (1920 piksel) dan `nama-kecil.jpg` (800 piksel, untuk HP dan
 kartu). Saat menambah foto, tambahkan juga kreditnya di file itu. Ikon dari

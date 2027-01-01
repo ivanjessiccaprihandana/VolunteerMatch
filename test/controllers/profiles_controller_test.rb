@@ -47,7 +47,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     get profile_url
 
     assert_response :success
-    assert_select "h1", "Profil Relawan"
+    assert_select "h1", "Volunteer profile"
   end
 
   test "creates an organization profile without allowing self verification" do

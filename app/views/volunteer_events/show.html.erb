@@ -8,13 +8,13 @@
   <div class="hero__content container">
     <h1><%= @event.title %></h1>
     <p>
-      <%= l @event.starts_at, format: "%A, %-d %B %Y" %> di <%= @event.location %>.
-      Diselenggarakan oleh <%= @event.organization.display_name %>.
+      <%= l @event.starts_at, format: "%A, %-d %B %Y" %> in <%= @event.location %>.
+      Organized by <%= @event.organization.display_name %>.
     </p>
     <div class="actions">
-      <span class="badge"><%= @event.category %></span>
+      <span class="badge"><%= issue_label(@event.category) %></span>
       <% if @event.organization.verified_organization? %>
-        <span class="badge" title="Organisasi telah diverifikasi admin VolunteerHub">✓ Terverifikasi</span>
+        <span class="badge" title="Verified by a VolunteerMatch admin">✓ Verified organization</span>
       <% end %>
       <%# Visitors only need the status when something is off. %>
       <%= status_badge(@event) if !@event.published? || @event.organization == current_user %>
@@ -30,40 +30,40 @@
         <%= calendar_leaf(@event.starts_at, size: :large) %>
         <div>
           <p class="event-when__time">
-            Pukul <%= l @event.starts_at, format: "%H.%M" %>–<%= l @event.ends_at, format: "%H.%M" %> WIB
+            <%= l @event.starts_at, format: "%H:%M" %>–<%= l @event.ends_at, format: "%H:%M" %> WIB
           </p>
-          <p class="text-muted"><%= @event.location %></p>
+          <p class="text-muted"><%= [ @event.location, @event.province ].compact.uniq.join(", ") %></p>
           <% if @event.meeting_point.present? %>
-            <p class="text-muted">Titik kumpul: <%= @event.meeting_point %></p>
+            <p class="text-muted">Meeting point: <%= @event.meeting_point %></p>
           <% end %>
         </div>
       </div>
       <%= slot_meter(@event) %>
       <dl class="info-grid info-grid--spaced">
-        <div><dt>Selesai</dt><dd><%= l @event.ends_at, format: :long %></dd></div>
-        <div><dt>Batas daftar</dt><dd><%= l @event.registration_deadline, format: :long %></dd></div>
-        <div><dt>Kapasitas</dt><dd><%= @event.capacity %> relawan</dd></div>
+        <div><dt>Ends</dt><dd><%= l @event.ends_at, format: :long %></dd></div>
+        <div><dt>Sign up by</dt><dd><%= l @event.registration_deadline, format: :long %></dd></div>
+        <div><dt>Spots</dt><dd><%= @event.capacity %> volunteers</dd></div>
       </dl>
 
       <% if logged_in? && @event.organization == current_user %>
         <div class="actions actions--spaced">
           <%= link_to "Edit", edit_volunteer_event_path(@event), class: "button" %>
           <% if @event.deletable? %>
-          <%= button_to "Hapus",
+          <%= button_to "Delete",
                         @event,
                         method: :delete,
                         class: "button--danger",
                         form: {
                           data: {
-                            turbo_confirm: "Yakin ingin menghapus kegiatan ini?"
+                            turbo_confirm: "Delete this event?"
                           }
                         } %>
           <% end %>
         </div>
         <% unless @event.deletable? || @event.cancelled? %>
           <p class="text-muted">
-            Kegiatan ini sudah memiliki pendaftar sehingga tidak bisa dihapus.
-            Untuk membatalkannya, ubah status menjadi <strong>Dibatalkan</strong> lewat tombol Edit.
+            People have signed up, so this event can't be deleted.
+            To call it off, press Edit and set the status to <strong>Cancelled</strong>.
           </p>
         <% end %>
       <% end %>
@@ -74,22 +74,22 @@
 
   <div class="event-detail__story">
     <section>
-      <h2>Tentang kegiatan</h2>
+      <h2>About this event</h2>
       <%= simple_format @event.description %>
     </section>
 
     <% if @event.what_to_bring.present? %>
       <section>
-        <h2>Yang perlu dibawa</h2>
+        <h2>What to bring</h2>
         <%= simple_format @event.what_to_bring %>
       </section>
     <% end %>
 
     <% if logged_in? && @event.organization == current_user %>
       <section class="panel">
-        <h2>Daftar pendaftar</h2>
+        <h2>Sign-ups</h2>
         <% if @event.started? && !@event.cancelled? %>
-          <p class="text-muted">Tandai relawan yang benar-benar hadir. Jam kontribusi mereka akan tercatat di jejak aksi.</p>
+          <p class="text-muted">Mark the volunteers who showed up. Their hours are then added to their dashboard.</p>
         <% end %>
 
         <% if @event_registrations.any? %>
@@ -99,24 +99,24 @@
                 <h3><%= registration.volunteer.name %></h3>
                 <span class="actions">
                   <% if registration.attended? %>
-                    <span class="badge">✓ Hadir</span>
+                    <span class="badge">✓ Attended</span>
                   <% end %>
                   <%= status_badge(registration) %>
                 </span>
               </div>
-              <p><strong>Motivasi:</strong> <%= registration.motivation %></p>
+              <p><strong>Why they signed up:</strong> <%= registration.motivation %></p>
               <% if registration.accepted? %>
                 <p><strong>Email:</strong> <%= mail_to registration.volunteer.email %></p>
                 <% if registration.volunteer.volunteer_profile&.phone.present? %>
-                  <p><strong>Telepon:</strong> <%= registration.volunteer.volunteer_profile.phone %></p>
+                  <p><strong>Phone:</strong> <%= registration.volunteer.volunteer_profile.phone %></p>
                 <% end %>
               <% elsif registration.pending? %>
-                <p class="text-muted">Kontak relawan akan terlihat setelah pendaftaran diterima.</p>
+                <p class="text-muted">You'll see their contact details once you approve them.</p>
               <% end %>
 
               <% if registration.accepted? && @event.started? && !@event.cancelled? %>
                 <div class="actions">
-                  <%= button_to registration.attended? ? "Hapus tanda hadir" : "Tandai hadir",
+                  <%= button_to registration.attended? ? "Remove attendance" : "Mark as attended",
                                 attendance_volunteer_event_event_registration_path(@event, registration),
                                 method: :patch,
                                 params: { attended: !registration.attended? },
@@ -126,13 +126,13 @@
 
               <% if registration.pending? && !@event.started? %>
                 <div class="actions">
-                  <%= button_to "Terima",
+                  <%= button_to "Approve",
                                 accept_volunteer_event_event_registration_path(
                                   @event,
                                   registration
                                 ),
                                 method: :patch %>
-                  <%= button_to "Tolak",
+                  <%= button_to "Decline",
                                 reject_volunteer_event_event_registration_path(
                                   @event,
                                   registration
@@ -145,13 +145,13 @@
           <% end %>
         <% else %>
           <div class="empty-state">
-            <h3>Belum ada pendaftar</h3>
-            <p>Pendaftar baru akan muncul di bagian ini.</p>
+            <h3>No sign-ups yet</h3>
+            <p>New sign-ups appear here.</p>
           </div>
         <% end %>
       </section>
     <% end %>
 
-    <p><%= link_to "Kembali ke daftar kegiatan", volunteer_events_path %></p>
+    <p><%= link_to "Back to all events", volunteer_events_path %></p>
   </div>
 </div>

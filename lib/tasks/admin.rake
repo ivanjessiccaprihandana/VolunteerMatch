@@ -10,7 +10,7 @@ namespace :admin do
     user.email_confirmed_at ||= Time.current
 
     if user.new_record?
-      abort "Set PASSWORD=... (minimal 8 karakter) for a new admin" if password.blank?
+      abort "Set PASSWORD=... (at least 8 characters) for a new admin" if password.blank?
       user.password = password
       user.password_confirmation = password
     elsif password.present?

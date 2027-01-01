@@ -1,125 +1,108 @@
 <% content_for :full_bleed, true %>
-<% if @open_event_count.positive? %>
-  <% content_for :announcement do %>
-    <p class="announcement">
-      <%= @open_event_count %> aksi lingkungan sedang mencari relawan.
-      <a href="#kegiatan">Lihat kegiatannya</a>
-    </p>
-  <% end %>
-<% end %>
 
-<section class="hero">
+<section class="hero" data-controller="tilt" data-action="pointermove->tilt#move pointerleave->tilt#rest">
   <%= category_photo_tag "Pantai dan laut", css: "hero__photo", fetchpriority: "high" %>
-  <div class="hero__content">
-    <h1>Turun tangan untuk alam</h1>
-    <p>Mangrove tumbuh, hutan pulih dari api, tukik sampai ke laut. Semuanya karena ada yang datang.</p>
-    <%= link_to "Cari kegiatan", volunteer_events_path, class: "button button--large" %>
+  <div class="hero__content container">
+    <h1 class="rising"><%= rising_words "Lend nature a hand" %></h1>
+    <p>Mangroves take root, forests recover from fire, hatchlings reach the sea. All because someone showed up.</p>
+    <a href="#events" class="button button--large">Find an event</a>
   </div>
 </section>
 
-<section class="film" data-controller="loop-video" data-loop-video-src-value="<%= video_path("bromo.webm") %>">
-  <video class="film__video" poster="<%= image_path("photos/bromo.jpg") %>" muted loop playsinline preload="none" aria-hidden="true"
-         data-loop-video-target="video" data-action="play->loop-video#updateButton pause->loop-video#updateButton"></video>
-  <div class="film__content">
-    <h2>Gunung, hutan, dan laut kita sedang butuh tangan</h2>
-    <p>Tidak harus ahli lingkungan. Pilih aksinya, ceritakan alasan Anda, lalu datang.</p>
-    <a href="#kegiatan" class="button button--large">Pilih aksi Anda</a>
-  </div>
-  <button type="button" class="film__toggle" hidden data-loop-video-target="button" data-action="loop-video#toggle">Jeda video</button>
+<%# The logo draws itself in the fog, then the video clears up behind it. %>
+<section class="film" data-controller="loop-video reveal" data-loop-video-src-value="<%= video_path("bromo.webm") %>">
+  <video class="film__video" poster="<%= image_path("photos/bromo.jpg") %>" muted loop playsinline preload="none" aria-hidden="true" data-loop-video-target="video"></video>
+  <svg class="film__logo" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+    <circle pathLength="1" cx="12.5" cy="21" r="10"/><circle pathLength="1" cx="32" cy="12.5" r="11.5"/><circle pathLength="1" cx="51.5" cy="21" r="10"/>
+    <path pathLength="1" d="M4.8 36.5a4.6 4.6 0 0 1 7.6-3.2Q32 53 51.6 33.3a4.6 4.6 0 0 1 7.6 3.2Q59 39 57.6 40.6 32 72 6.4 40.6 5 39 4.8 36.5Z"/>
+  </svg>
+  <h2>Our mountains, forests and seas need more hands</h2>
 </section>
 
-<section class="scenes" aria-label="Lima isu lingkungan" data-controller="scenes"
-         data-action="keydown.left->scenes#previous keydown.right->scenes#next pointerdown->scenes#swipeStart pointerup->scenes#swipeEnd dragstart->scenes#swipeStart:prevent">
-  <div class="scenes__tabs" role="group" aria-label="Pilih isu">
-    <% VolunteerEvent::ISSUES.each_with_index do |issue, index| %>
-      <button type="button" aria-pressed="<%= index.zero? %>" data-scenes-target="tab" data-action="scenes#pick"><%= issue %></button>
-    <% end %>
-  </div>
-
-  <% VolunteerEvent::ISSUES.each_with_index do |issue, index| %>
-    <% count = @issue_counts[issue].to_i %>
-    <article class="scene <%= "is-active is-near" if index.zero? %>" data-scenes-target="scene">
-      <%= category_photo_tag issue, css: "scene__photo", loading: "lazy" %>
-      <div class="scene__content">
-        <h2><%= issue_headline(issue) %></h2>
-        <p><%= issue_blurb(issue) %> <% if count.positive? %><%= count %> kegiatan akan datang.<% end %></p>
-        <%= link_to "Lihat kegiatan #{issue.downcase}", volunteer_events_path(category: issue), class: "button button--large" %>
-      </div>
-    </article>
-  <% end %>
-
-  <button type="button" class="scenes__arrow scenes__arrow--previous" aria-label="Isu sebelumnya" data-action="scenes#previous"><%= icon "chevron-right" %></button>
-  <button type="button" class="scenes__arrow scenes__arrow--next" aria-label="Isu berikutnya" data-action="scenes#next"><%= icon "chevron-right" %></button>
-</section>
-
-<section class="band container" id="kegiatan" aria-labelledby="events-title">
-  <h2 class="band__title" id="events-title">Pilih isu yang Anda pedulikan</h2>
-
-  <%# The issue links reload only this frame; event links open full pages. %>
+<section class="events-map" id="events" aria-labelledby="events-title">
+  <%# The cause links reload only this frame; event links open full pages. %>
   <%= turbo_frame_tag "home-events", target: "_top", class: "event-results" do %>
-    <nav class="chips" aria-label="Saring menurut isu">
-      <% [ nil, *VolunteerEvent::ISSUES ].each do |issue| %>
-        <%= link_to issue || "Semua isu", root_path(category: issue, anchor: "kegiatan"),
-                    class: "chip",
-                    aria: { current: ("true" if issue == @issue) },
-                    data: { turbo_frame: "home-events" } %>
-      <% end %>
-    </nav>
+    <div class="events-map__head container">
+      <h2 id="events-title">Choose your action</h2>
+      <nav class="chips" aria-label="Filter by cause">
+        <% [ nil, *VolunteerEvent::ISSUES ].each do |issue| %>
+          <%= link_to issue ? issue_label(issue) : "All causes", root_path(category: issue, anchor: "events"),
+                      class: "chip",
+                      aria: { current: ("true" if issue == @issue) },
+                      data: { turbo_frame: "home-events" } %>
+        <% end %>
+      </nav>
+    </div>
 
     <% if @events.any? %>
-      <div class="event-list">
-        <%= render partial: "volunteer_events/event_card", collection: @events, as: :event %>
-      </div>
-      <p class="see-all">
-        <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button button--large button--blue" %>
-      </p>
+      <%= render "map" %>
     <% else %>
-      <div class="empty-state">
-        <h3>Belum ada kegiatan <%= @issue&.downcase %> saat ini</h3>
+      <div class="container"><div class="empty-state">
+        <h3>No <%= "#{issue_label(@issue).downcase} " if @issue %>events on the map right now</h3>
         <% if @issue %>
-          <p>Isu lain mungkin sedang mencari relawan.</p>
-          <%= link_to "Lihat semua kegiatan", volunteer_events_path, class: "button" %>
+          <p>Other causes may be looking for volunteers.</p>
         <% else %>
-          <p>Kegiatan baru muncul di sini begitu organisasi memasangnya.</p>
+          <p>New events appear here as soon as an organization posts them.</p>
         <% end %>
-      </div>
+        <%= link_to "See all events", volunteer_events_path, class: "button" %>
+      </div></div>
     <% end %>
   <% end %>
 </section>
 
-<section class="trace">
+<section class="trace" id="impact">
   <div class="trace__inner container">
+    <%= render "pages/logo_mosaic" %>
     <div>
-      <h2>Jam yang Anda berikan tidak hilang begitu saja</h2>
+      <h2>The hours you give are never lost</h2>
       <% if @attended_volunteer_count.positive? %>
         <p class="trace__total">
-          <%= @attended_volunteer_count %> relawan sudah turun langsung ke lapangan,
-          total <%= format_hours(@field_hours) %> jam.
+          <%= pluralize(@attended_volunteer_count, "volunteer") %> showed up so far and gave <%= format_hours(@field_hours) %> hours in the field.
         </p>
       <% end %>
-      <p>
-        Setelah kegiatan selesai, penyelenggara mencatat kehadiran Anda.
-        Jumlah kegiatan dan jam kontribusi tersimpan di dashboard Anda.
-      </p>
+      <p>After each event, the organizer records your attendance. Your events and volunteer hours are saved in your dashboard.</p>
       <% if logged_in? %>
-        <%= link_to "Buka dashboard", dashboard_path, class: "button button--large" %>
+        <%= link_to "Open your dashboard", dashboard_path, class: "button button--large" %>
       <% else %>
-        <%= link_to "Buat akun relawan", new_user_path, class: "button button--large" %>
+        <%= link_to "Create your account", new_user_path, class: "button button--large" %>
       <% end %>
     </div>
-    <%= render "pages/logo_mosaic" %>
   </div>
 </section>
 
-<section class="band band--center container" id="organisasi">
-  <h2>Punya aksi lingkungan yang butuh tangan tambahan?</h2>
-  <p>
-    Daftarkan komunitas atau yayasan Anda. Setelah diverifikasi, Anda bisa memasang
-    kegiatan dan memilih relawannya sendiri.
-  </p>
-  <% if logged_in? && current_user.organization? %>
-    <%= link_to "Buat kegiatan", new_volunteer_event_path, class: "button button--large button--blue" %>
-  <% else %>
-    <%= link_to "Daftarkan organisasi", new_user_path(role: "organization"), class: "button button--large button--blue" %>
-  <% end %>
+<section class="for-organizations" id="organizations" data-controller="poster">
+  <div class="for-organizations__inner container">
+    <div>
+      <h2>Have a project that needs more hands?</h2>
+      <div class="poster-sides">
+        <button type="button" aria-pressed="true" data-poster-target="side" data-action="poster#front">What volunteers see</button>
+        <button type="button" aria-pressed="false" data-poster-target="side" data-action="poster#back">What you manage</button>
+      </div>
+      <p data-poster-target="text">Add a name, date and place. Volunteers can find your event as soon as you publish it.</p>
+      <p data-poster-target="text">See who signed up, approve them, then record who showed up.</p>
+      <% if logged_in? && current_user.organization? %>
+        <%= link_to "Create an event", new_volunteer_event_path, class: "button button--large" %>
+      <% elsif !logged_in? %>
+        <%= link_to "Register your organization", new_user_path(role: "organization"), class: "button button--large" %>
+      <% end %>
+    </div>
+
+    <%# An example, not a real event. %>
+    <button type="button" class="poster" aria-pressed="false" aria-label="Flip the sample poster" data-poster-target="poster"
+            data-controller="tilt" data-action="poster#flip pointermove->tilt#move pointerleave->tilt#rest">
+      <span class="poster__sheet">
+        <span class="poster__face poster__face--front">
+          <%= category_photo_tag "Pantai dan laut", sizes: "410px", loading: "lazy" %>
+          <strong>Plant mangroves</strong>
+          <span>Sunday, 8 in the morning<br>Jakarta, 20 volunteers</span>
+        </span>
+        <span class="poster__face poster__face--back">
+          <strong>14 of 20 filled</strong>
+          <small>Sample sign-ups</small>
+          <span class="poster__seats"><%= safe_join(Array.new(20) { |seat| tag.i(class: ("is-taken" if seat < 14)) }) %></span>
+          <% %w[Rani Bagas Sekar Dimas].each do |name| %><span class="poster__row"><span><%= name %></span><b>Approved</b></span><% end %>
+        </span>
+      </span>
+    </button>
+  </div>
 </section>
