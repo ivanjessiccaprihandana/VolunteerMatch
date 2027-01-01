@@ -40,5 +40,6 @@ Rails.application.routes.draw do
   namespace :admin do
     root "organizations#index"
     resources :organizations, only: %i[index update]
+    resources :registrations, only: :index, path: "sign-ups"
   end
 end

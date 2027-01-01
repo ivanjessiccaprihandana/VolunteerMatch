@@ -24,7 +24,7 @@ lewat email di setiap langkah.
 | Pengunjung | Melihat kegiatan terdekat di peta Indonesia, menjelajah lima isu lingkungan, mencari kegiatan dari menu, memfilter kegiatan (hasil berubah langsung saat mengetik), membuka detail kegiatan |
 | Relawan | Daftar akun dan konfirmasi email, mengisi profil, mendaftar kegiatan dengan motivasi, membatalkan lalu mendaftar ulang, memantau status di dashboard, melihat kegiatan yang dihadiri dan jam kontribusi, menghapus akun |
 | Organisasi | Membuat kegiatan sebagai draf, **mempublikasikannya setelah diverifikasi admin**, memasang foto kegiatan, mengisi titik kumpul dan barang yang perlu dibawa, menerima atau menolak pendaftar, mengubah jadwal atau membatalkan kegiatan (relawan diberi tahu otomatis), menandai relawan yang hadir |
-| Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi |
+| Admin | Meninjau organisasi baru, memberi atau mencabut verifikasi, melihat semua peserta yang mendaftar beserta statusnya |
 
 **Email otomatis:** konfirmasi akun, reset password, pendaftar baru (ke
 organisasi), diterima atau ditolak (ke relawan), relawan membatalkan (ke
@@ -239,6 +239,7 @@ secara berkala.
 ```
 app/controllers/
   admin/organizations_controller.rb  verifikasi organisasi
+  admin/registrations_controller.rb  daftar peserta semua kegiatan
   volunteer_events_controller.rb     CRUD kegiatan, pencarian, pagination
   event_registrations_controller.rb  daftar, terima, tolak, batal, hadir
   sessions / users / password_resets / email_confirmations / accounts

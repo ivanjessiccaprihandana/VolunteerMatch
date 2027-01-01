@@ -8,6 +8,7 @@
       <%= link_to volunteer_events_path, class: "nav-link", aria: { expanded: false, controls: "menu-events" }, data: { site_header_target: "trigger", action: "site-header#toggle" } do %>Events <%= icon "chevron-right", css: "icon nav-link__arrow" %><% end %>
       <% if logged_in? %>
         <%= link_to "Admin", admin_root_path, class: "nav-link" if current_user.admin? %>
+        <%= link_to "Sign-ups", admin_registrations_path, class: "nav-link" if current_user.admin? %>
         <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
         <%= link_to "Profile", profile_path, class: "nav-link" unless current_user.admin? %>
       <% else %>
@@ -66,6 +67,7 @@
       <%= link_to "All events", volunteer_events_path %>
       <% if logged_in? %>
         <%= link_to "Admin", admin_root_path if current_user.admin? %>
+        <%= link_to "Sign-ups", admin_registrations_path if current_user.admin? %>
         <%= link_to "Dashboard", dashboard_path %>
         <%= link_to "Profile", profile_path unless current_user.admin? %>
         <%= button_to "Log out", logout_path, method: :delete %>
